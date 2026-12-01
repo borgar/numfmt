@@ -1,4 +1,5 @@
 import { isValidDate } from '../isValidDate.ts';
+import { MAX_S_DATE } from '../constants.ts';
 import { parseTimeNf } from './parseTimeNf.ts';
 import type { LocaleData } from '../locale.ts';
 import type { ParseDataNum } from './types.ts';
@@ -304,7 +305,7 @@ export function parseDateNf (value: string, l10n: LocaleData): ParseDataNum | un
       epoch = 25569;
     }
     const dateValue = (Date.UTC(year, (date.month ?? 1) - 1, +date.day) / 864e5) + epoch + (date.time || 0);
-    if (dateValue >= 0 && dateValue <= 2958465) {
+    if (dateValue >= 0 && dateValue < MAX_S_DATE) {
       let format = 0;
       let found = 0;
       if (date.path) {
