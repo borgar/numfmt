@@ -41,6 +41,13 @@ export type FormatOptions = {
   leap1900: boolean,
 
   /**
+   * Use the [1904 date system](https://learn.microsoft.com/en-us/office/troubleshoot/excel/1900-and-1904-date-system),
+   * where serial date 0 is 1904-01-01. Dates are must be within Excel bounds (`dateSpanLarge` is ignored).
+   * @default false
+   */
+  epoch1904: boolean,
+
+  /**
    * Emit regular vs. non-breaking spaces. By default the output will use a regular
    * space, but in many cases you may desire a non-breaking-space instead.
    * @default false
@@ -119,6 +126,7 @@ export const defaultOptions: FormatOptions = {
   bigintErrorNumber: false,
   dateSpanLarge: true,
   leap1900: true,
+  epoch1904: false,
   nbsp: false,
   throws: true,
   invalid: '######',

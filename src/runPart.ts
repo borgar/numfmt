@@ -9,6 +9,7 @@ import {
   EPOCH_1317,
   MIN_S_DATE, MAX_S_DATE,
   MIN_L_DATE, MAX_L_DATE,
+  XDAYS_1904,
   TOKEN_STRING,
   TOKEN_SPACE,
   TOKEN_POINT,
@@ -56,7 +57,10 @@ const DAYSIZE = 86400;
 const CHAR_0 = 48;
 const CHAR_9 = 57;
 
-const dateOverflows = (inputValue: number, roundedValue: number, bigRange: boolean) => {
+const dateOverflows = (inputValue: number, roundedValue: number, bigRange: boolean, epoch1904: boolean) => {
+  if (epoch1904) {
+    return (inputValue < 0 || roundedValue >= MAX_S_DATE - XDAYS_1904);
+  }
   if (bigRange) {
     return (inputValue < MIN_L_DATE || roundedValue >= MAX_L_DATE);
   }
@@ -86,6 +90,12 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
   }
   else if (typeof value === 'number') {
     date = Math.trunc(value);
+  }
+  let negativeDate = false;
+  if (opts.epoch1904 && part.date && typeof value === 'number' && value < 0) {
+    negativeDate = true;
+    value = -value;
+    date = -date;
   }
   let time = 0;
   let year = 0;
@@ -232,7 +242,7 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
       date += 1;
     }
     // serial date/time to gregorian calendar
-    const ord = Math.floor(value) + date - Math.trunc(value);
+    const ord = Math.floor(value) + date - Math.trunc(value) + (opts.epoch1904 ? XDAYS_1904 : 0);
     if (date || part.date_system) {
       const dout = toYMD(ord, part.date_system, opts.leap1900);
       year = dout[0];
@@ -247,7 +257,7 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
     }
     // the weekday of the day shown, with a remainder that is never negative
     weekday = (((6 + ord) % 7) + 7) % 7;
-    if (part.date_eval && dateOverflows(value, date + (time / DAYSIZE), opts.dateSpanLarge)) {
+    if (part.date_eval && dateOverflows(value, date + (time / DAYSIZE), opts.dateSpanLarge, opts.epoch1904)) {
       // if value is out of bounds and formatting is date Excel emits a
       // stream of "######" that fills the cell width.
       // This doesn't happen, if the only date tokens are "elapsed time" tokens.
@@ -256,7 +266,7 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
         throw new Error('Date out of bounds');
       }
       if (opts.dateErrorNumber) {
-        const _ret = value < 0 ? [ l10n.negative ] : [];
+        const _ret = (negativeDate || value < 0) ? [ l10n.negative ] : [];
         return general(_ret, value, l10n).join('');
       }
       return opts.overflow;
@@ -346,7 +356,10 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
     }
     else if (tokenType === TOKEN_MINUS) {
       if (tok.volatile && part.date) {
-        // don't emit the prepended minus if this is a date
+        // don't emit the prepended minus if this is a date, unless it is a negative date in epoch1904
+        if (negativeDate) {
+          ret.push(l10n.negative);
+        }
       }
       else if (tok.volatile && (typeof value !== 'number' || value >= 0)) {
         // don't emit volatile minus for positive numbers

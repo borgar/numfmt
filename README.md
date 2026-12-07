@@ -66,7 +66,7 @@ Adding locales <a href="#numfmt-addlocale-data-tag">is simple</a> but those incl
 * Vietnamese (`vi`)
 * Welsh (`cy`)
 
-The library is made to work with current generation spreadsheets and so it does not support the [1904 date system](https://docs.microsoft.com/en-us/office/troubleshoot/excel/1900-and-1904-date-system). It does not have built in tables for formats addressable by offsets, you are expected to maintain those yourself.
+The library supports both the 1900 and [1904 date system](https://docs.microsoft.com/en-us/office/troubleshoot/excel/1900-and-1904-date-system) epochs and can convert numerical format id's into patterns in all supported locales.
 
 
 ## Installing
