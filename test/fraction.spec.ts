@@ -45,3 +45,10 @@ test('Improper fractions close to a whole number', () => {
   expect(format('?/?', 0.05)).toBe('0/1');
   expect(format('?/?', 0.95)).toBe('1/1');
 });
+
+test('a required zero integer keeps its separator when the fraction has optional digits', () => {
+  expect(format('0 #/#', 0.5)).toBe('0 1/2');
+  expect(format('0 #/?', 0.5)).toBe('0 1/2');
+  expect(format('0 #/#', 1.5)).toBe('1 1/2');
+  expect(format('# #/#', 0.5)).toBe('1/2');
+});
