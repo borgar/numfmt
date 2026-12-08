@@ -310,14 +310,14 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
       if (rule) {
         if (
           (rule === 'num' && have_fraction) ||
-          (rule === 'num+int' && have_fraction && integer) ||
+          (rule === 'num+int' && have_fraction && (integer || part.int_min)) ||
           (rule === 'den' && have_fraction)
         ) {
           ret.push(tok.value.replaceAll(' ', padQ));
         }
         else if (
           (rule === 'num' && part.num_min > 0 || part.den_min > 0) ||
-          (rule === 'num+int' && part.den_min > 0 && (integer || part.num_min)) ||
+          (rule === 'num+int' && part.den_min > 0 && (integer || part.int_min || part.num_min)) ||
           (rule === 'den' && part.den_min > 0 || part.den_min > 0)
         ) {
           ret.push(padQ.repeat(tok.value.length));
@@ -331,7 +331,7 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
       if (tok.rule === 'num+int') {
         if (
           (have_fraction || part.num_min || part.den_min) &&
-          (integer || part.num_min)
+          (integer || part.int_min || part.num_min)
         ) {
           ret.push(padQ);
         }
