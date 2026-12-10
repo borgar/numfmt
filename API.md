@@ -257,6 +257,7 @@ function formatColor(
    options?: {
   ignoreTimezone?: boolean;
   indexColors?: boolean;
+  limitPatternLength?: boolean;
   throws?: boolean;
 }
 ): string | number | undefined;
@@ -280,9 +281,10 @@ console.log(color); // undefined
 | ------ | ------ | ------ |
 | `pattern` | `string` | A format pattern in the ECMA-376 number format. |
 | `value` | `any` | The value to format. |
-| `options?` | \{ `ignoreTimezone?`: `boolean`; `indexColors?`: `boolean`; `throws?`: `boolean`; \} | Formatter options |
+| `options?` | \{ `ignoreTimezone?`: `boolean`; `indexColors?`: `boolean`; `limitPatternLength?`: `boolean`; `throws?`: `boolean`; \} | Formatter options |
 | `options.ignoreTimezone?` | `boolean` | Normally when date objects are used with the formatter, time zone is taken into account. This makes the formatter ignore the timezone offset. `false` by default. |
 | `options.indexColors?` | `boolean` | When indexed color modifiers are used (`[Color 1]`) the formatter will convert the index into the corresponding hex color of the default palette. When this option is set to false, the number will instead by emitted allowing you to index against a custom palette. `true` by default. |
+| `options.limitPatternLength?` | `boolean` | Treat patterns longer than 255 UTF-16 code units as invalid. |
 | `options.throws?` | `boolean` | Should the formatter throw an error if a provided pattern is invalid. If false, a formatter will be constructed which instead outputs an error string (see _invalid_ in [FormatOptions](#type-aliasesformatoptionsmd)). `true` by default. |
 
 ## Returns
@@ -487,7 +489,9 @@ True if the specified pattern is a text pattern, False otherwise.
 # isValidFormat()
 
 ```ts
-function isValidFormat(pattern: string): boolean;
+function isValidFormat(pattern: string, options?: {
+  limitPatternLength?: boolean;
+}): boolean;
 ```
 
 Determine if a given format pattern is valid.
@@ -497,6 +501,8 @@ Determine if a given format pattern is valid.
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
 | `pattern` | `string` | A format pattern in the ECMA-376 number format. |
+| `options?` | \{ `limitPatternLength?`: `boolean`; \} | Validation options. |
+| `options.limitPatternLength?` | `boolean` | Treat patterns longer than 255 UTF-16 code units as invalid. |
 
 ## Returns
 
@@ -910,6 +916,7 @@ type FormatOptions = {
   indexColors: boolean;
   invalid: string;
   leap1900: boolean;
+  limitPatternLength?: boolean;
   locale: string | number;
   nbsp: boolean;
   overflow: string;
@@ -934,6 +941,7 @@ Options that control the behavior of the formatter.
 | <a id="property-indexcolors"></a> `indexColors` | `boolean` | Automatically resolve indexed colors to hex when outputting colors (red => #f00); When indexed color modifiers are used (`[Color 1]`) the formatter will convert the index into the corresponding hex color of the default palette. When this option is set to false, the number will instead by emitted allowing you to index against a custom palette. **Default** `true` |
 | <a id="property-invalid"></a> `invalid` | `string` | The string emitted when formatter fails to parse a pattern and has been instructed not to throw an error. **Default** `'######'` |
 | <a id="property-leap1900"></a> `leap1900` | `boolean` | Simulate the Lotus 1-2-3 [1900 leap year bug](https://docs.microsoft.com/en-us/office/troubleshoot/excel/wrongly-assumes-1900-is-leap-year). It is a requirement in the Ecma OOXML specification so it is on by default. **Default** `true` |
+| <a id="property-limitpatternlength"></a> `limitPatternLength?` | `boolean` | Treat patterns longer than 255 UTF-16 code units as invalid. **Default** `false` |
 | <a id="property-locale"></a> `locale` | `string` \| `number` | A BCP 47 string tag or Excel [MsoLanguageID](https://docs.microsoft.com/en-us/office/vba/api/office.msolanguageid). Locale default is english with a `\u00a0` grouping symbol (see [addLocale](#addLocale)) **Default** `''` |
 | <a id="property-nbsp"></a> `nbsp` | `boolean` | Emit regular vs. non-breaking spaces. By default the output will use a regular space, but in many cases you may desire a non-breaking-space instead. **Default** `false` |
 | <a id="property-overflow"></a> `overflow` | `string` | The string emitted when a formatter fails to format a date that is out of bounds. Both `dateErrorThrows` and `dateErrorNumber` override this setting. **Default** `'######'` |
