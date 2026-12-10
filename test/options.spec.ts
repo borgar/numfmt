@@ -1,7 +1,7 @@
 /* global process */
 import { expect, test } from 'vitest';
 import { getTimeZoneName } from './utils.ts';
-import { format } from '../src/index.ts';
+import { format, formatColor, isValidFormat } from '../src/index.ts';
 
 const excelOpts = { dateSpanLarge: false, dateErrorNumber: false };
 
@@ -21,6 +21,29 @@ test('option: throws', () => {
   expect(() => format('h #', 0), '{}').toThrow();
   expect(format('h #', 0, { throws: false }), '{ throws: false }').toBe('######');
   expect(() => format('h #', 0, { throws: true }), '{ throws: true }').toThrow();
+});
+
+test('option: limitPatternLength', () => {
+  const literal = 'x'.repeat(247);
+  const atLimit = '[red]0"' + literal + '"';
+  const overLimit = atLimit + '%';
+  const opts = { limitPatternLength: true };
+  expect(atLimit).toHaveLength(255);
+  expect(format(atLimit, 1, opts)).toBe('1' + literal);
+  expect(isValidFormat(atLimit, opts)).toBe(true);
+  expect(formatColor(atLimit, 1, opts)).toBe('red');
+
+  // A permissive parse may already have cached the same pattern.
+  expect(isValidFormat(overLimit)).toBe(true);
+  expect(() => format(overLimit, 1, opts)).toThrow(/255/);
+  expect(format(overLimit, 1, { ...opts, throws: false, invalid: '#VALUE!' })).toBe('#VALUE!');
+  expect(isValidFormat(overLimit, opts)).toBe(false);
+  expect(() => formatColor(overLimit, 1, opts)).toThrow(/255/);
+  expect(formatColor(overLimit, 1, { ...opts, throws: false })).toBeUndefined();
+  expect(formatColor(overLimit, 1)).toBe('red');
+  const unicodePattern = '0"' + '😀'.repeat(126) + '"';
+  expect(isValidFormat(unicodePattern, opts)).toBe(true);
+  expect(isValidFormat(unicodePattern + '%', opts)).toBe(false);
 });
 
 test('option: invalid', () => {

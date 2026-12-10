@@ -80,7 +80,7 @@ export function format (
   options: Partial<FormatOptions> = {}
 ): string {
   const opts: FormatOptions = Object.assign({}, defaultOptions, options);
-  const data = prepareFormatterData(pattern, opts.throws);
+  const data = prepareFormatterData(pattern, opts.throws, opts.limitPatternLength);
   const val = handleDates(value, opts) ?? value;
   return fmtValue(val, data, opts);
 }
@@ -106,6 +106,7 @@ export function format (
  *    If false, a formatter will be constructed which instead outputs an error
  *    string (see _invalid_ in {@link FormatOptions}).
  *    `true` by default.
+ * @param [options.limitPatternLength=false] Treat patterns longer than 255 UTF-16 code units as invalid.
  * @param [options.ignoreTimezone=false]
  *    Normally when date objects are used with the formatter, time zone is taken
  *    into account. This makes the formatter ignore the timezone offset.
@@ -123,15 +124,15 @@ export function format (
 export function formatColor (
   pattern: string,
   value: any,
-  // XXX: use Pick<FormatOptions, 'throws' | 'ignoreTimezone' | 'indexColors'> ?
   options?: {
     throws?: boolean;
+    limitPatternLength?: boolean;
     ignoreTimezone?: boolean;
     indexColors?: boolean;
   }
 ): string | number | undefined {
   const opts = Object.assign({}, defaultOptions, options);
-  const data = prepareFormatterData(pattern, opts.throws);
+  const data = prepareFormatterData(pattern, opts.throws, opts.limitPatternLength);
   const val = handleDates(value, opts) ?? value;
   return fmtColor(val, data, opts);
 }
@@ -185,11 +186,13 @@ export function isTextFormat (pattern: string): boolean {
  * Determine if a given format pattern is valid.
  *
  * @param pattern A format pattern in the ECMA-376 number format.
+ * @param [options={}] Validation options.
+ * @param [options.limitPatternLength=false] Treat patterns longer than 255 UTF-16 code units as invalid.
  * @returns True if the specified pattern is valid, False otherwise.
  */
-export function isValidFormat (pattern: string): boolean {
+export function isValidFormat (pattern: string, options: { limitPatternLength?: boolean } = {}): boolean {
   try {
-    prepareFormatterData(pattern, true);
+    prepareFormatterData(pattern, true, options.limitPatternLength);
     return true;
   }
   catch (err) {

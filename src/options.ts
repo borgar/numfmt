@@ -63,6 +63,12 @@ export type FormatOptions = {
   throws: boolean,
 
   /**
+   * Treat patterns longer than 255 UTF-16 code units as invalid.
+   * @default false
+   */
+  limitPatternLength?: boolean,
+
+  /**
    * The string emitted when formatter fails to parse a pattern and has been instructed
    * not to throw an error.
    * @default '######'
@@ -129,6 +135,7 @@ export const defaultOptions: FormatOptions = {
   epoch1904: false,
   nbsp: false,
   throws: true,
+  limitPatternLength: false,
   invalid: '######',
   locale: '',
   ignoreTimezone: false,
