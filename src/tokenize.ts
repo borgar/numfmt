@@ -22,42 +22,33 @@ export function lexer (pattern: string, handlers: [ TokenType, RegExp, number ][
     // A comma is context sensitive and needs to be handled as a special case.
     // This needs to happen in the tokenizer because to be able to re-localize
     // the pattern we'll need to know what each comma means.
-    const mComma = /^(,+)(.)?/.exec(curr);
+    const mComma = /^(,+)(.)?(.)?/.exec(curr);
     if (mComma) {
-      // comma depends on what it follows
+      // comma depends on what it follows, and what follows it
       const raw = mComma[1];
       step = raw.length;
       const lookBehind = pattern[i - 1] || '';
-      let maybeGROUP = false;
-      let maybeSCALE = false;
-      if (isNumOp(lookBehind)) { // 0-9, '#', or '?': may be GROUP or SCALE
-        maybeGROUP = true;
-        maybeSCALE = true;
-      }
-      else if (lookBehind === '.') { // '.': may be SCALE only
-        maybeSCALE = true;
-      }
-      // if at the end of the pattern or section, then this can't be a GROUP op
       const lookAhead = mComma[2] || '';
-      if (maybeGROUP && (!lookAhead || lookAhead === ';')) {
-        maybeGROUP = false;
-      }
-      // if next char is a num token, then this cannot be a SCALE op
-      if (maybeSCALE && isNumOp(lookAhead)) {
-        maybeSCALE = false;
-      }
-      if (maybeGROUP && !maybeSCALE) {
-        tokens.push({ type: TOKEN_GROUP, value: ',', raw });
-      }
-      else if (!maybeGROUP && maybeSCALE) {
-        tokens.push({ type: TOKEN_SCALE, value: ',', raw });
-      }
-      else if (maybeGROUP && maybeSCALE) {
-        // this token will be set to scale, but switched to group if we hit a
-        // num token later on in the pattern...
-        const t: Token = { type: TOKEN_SCALE, value: ',', raw };
-        tokens.push(t);
-        unresolvedCommas.push(t);
+      const lookAhead2 = mComma[3] || '';
+      // only a comma following a num token (0-9, '#', or '?') or a '.' is an operator
+      if (isNumOp(lookBehind) || lookBehind === '.') {
+        if (isNumOp(lookAhead)) {
+          // a comma directly followed by a num token is a GROUP op. Outside of
+          // the integer it is ignored: "0.,0" is the same as "0.0"
+          tokens.push({ type: TOKEN_GROUP, value: ',', raw });
+        }
+        else if (lookAhead === '.' && isNumOp(lookAhead2)) {
+          // a comma directly preceding the decimals is a SCALE op: "0,.0"
+          tokens.push({ type: TOKEN_SCALE, value: ',', raw });
+        }
+        else {
+          // this token will be set to scale, but switched to group if we hit a
+          // num token later on in the pattern. As it won't be between digits,
+          // the group is ignored: "0, .0" is the same as "0 .0"
+          const t: Token = { type: TOKEN_SCALE, value: ',', raw };
+          tokens.push(t);
+          unresolvedCommas.push(t);
+        }
       }
       else {
         tokens.push({ type: TOKEN_COMMA, value: ',', raw });
