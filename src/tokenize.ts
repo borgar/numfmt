@@ -15,21 +15,25 @@ const isNumOp = (char: string) => {
 export function lexer (pattern: string, handlers: [ TokenType, RegExp, number ][]): Token[] {
   let i = 0;
   const tokens: Token[] = [];
-  const unresolvedCommas = [];
+  // commas that are switched to GROUP if we hit a num token
+  const unresolvedCommas: Token[] = [];
+  // commas directly preceding decimals, which are resolved once the run of
+  // decimals has ended: "0,.0" scales, but "0,.0 0" does not
+  const decimalCommas: Token[] = [];
+  let inDecimals = false;
   while (i < pattern.length) {
     const curr = pattern.slice(i);
     let step = 0;
     // A comma is context sensitive and needs to be handled as a special case.
     // This needs to happen in the tokenizer because to be able to re-localize
     // the pattern we'll need to know what each comma means.
-    const mComma = /^(,+)(.)?(.)?/.exec(curr);
+    const mComma = /^(,+)(.)?/.exec(curr);
     if (mComma) {
       // comma depends on what it follows, and what follows it
       const raw = mComma[1];
       step = raw.length;
       const lookBehind = pattern[i - 1] || '';
       const lookAhead = mComma[2] || '';
-      const lookAhead2 = mComma[3] || '';
       // only a comma following a num token (0-9, '#', or '?') or a '.' is an operator
       if (isNumOp(lookBehind) || lookBehind === '.') {
         if (isNumOp(lookAhead)) {
@@ -37,17 +41,18 @@ export function lexer (pattern: string, handlers: [ TokenType, RegExp, number ][
           // the integer it is ignored: "0.,0" is the same as "0.0"
           tokens.push({ type: TOKEN_GROUP, value: ',', raw });
         }
-        else if (lookAhead === '.' && isNumOp(lookAhead2)) {
-          // a comma directly preceding the decimals is a SCALE op: "0,.0"
-          tokens.push({ type: TOKEN_SCALE, value: ',', raw });
-        }
         else {
           // this token will be set to scale, but switched to group if we hit a
           // num token later on in the pattern. As it won't be between digits,
           // the group is ignored: "0, .0" is the same as "0 .0"
           const t: Token = { type: TOKEN_SCALE, value: ',', raw };
           tokens.push(t);
-          unresolvedCommas.push(t);
+          if (lookAhead === '.') {
+            decimalCommas.push(t);
+          }
+          else {
+            unresolvedCommas.push(t);
+          }
         }
       }
       else {
@@ -66,12 +71,26 @@ export function lexer (pattern: string, handlers: [ TokenType, RegExp, number ][
           break;
         }
       }
+      const isNum = !!token && isNumOp(token.raw);
       // if we just matched a break, then deal with any unresolved commas
-      if (unresolvedCommas.length && token?.raw === ';') {
+      if (token?.raw === ';') {
         unresolvedCommas.length = 0;
+        decimalCommas.length = 0;
+        inDecimals = false;
+      }
+      else if (decimalCommas.length) {
+        if (!inDecimals && token?.raw === '.') {
+          inDecimals = true;
+        }
+        else if (!(inDecimals && isNum)) {
+          // the run of decimals has ended, any further num tokens unscale it
+          unresolvedCommas.push(...decimalCommas);
+          decimalCommas.length = 0;
+          inDecimals = false;
+        }
       }
       // if we just matched a num operator, then deal with any unresolved commas
-      if (token && unresolvedCommas.length && isNumOp(token.raw)) {
+      if (isNum && unresolvedCommas.length) {
         unresolvedCommas.forEach(d => (d.type = TOKEN_GROUP));
         unresolvedCommas.length = 0;
       }

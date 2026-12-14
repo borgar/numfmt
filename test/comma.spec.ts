@@ -131,3 +131,13 @@ test('A comma cannot group the parts of a fraction', () => {
   expect(() => format('0/0,0', '')).toThrow();
   // expect(() => format('0 0/0,', '')).toThrow(); // "1234 4/7" gets emitted, same as Sheets
 });
+
+test('Digits after the decimals cancel the scale', () => {
+  expect(format('0,.0 0,', 1234567.89)).toBe('1234.5 7');
+  expect(format('0,,.0 0', 1234567.89)).toBe('1234567.8 9');
+  expect(format('0,.00 0', 1234567.89)).toBe('1234567.89 0');
+  expect(format('0,.0 #', 1234567.89)).toBe('1234567.8 9');
+  expect(format('0,.0 ?', 1234567.89)).toBe('1234567.8 9');
+  expect(format('0,.0"x"0', 1234.5)).toBe('1234.5x0');
+  expect(format('0,.0,0x0', 1234567.89)).toBe('1234567.89x0');
+});
