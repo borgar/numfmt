@@ -59,7 +59,7 @@ function getNum2 (params: LocalFormat, frac: boolean, cur = '$') {
   }
   return (
     `_-${c[0]}* #,##0${dec}${c[1]}_-;` +
-     `-${c[0]}* #,##0${dec}${c[1]}_-;` +
+    `-${c[0]}* #,##0${dec}${c[1]}_-;` +
     `_-${c[0]}* "-"${frac ? '??' : ''}${c[1]}_-;` +
     '_-@_-'
   );
@@ -124,63 +124,115 @@ export function getFormatFromId (fmtId: number, l10n?: LocaleData | string | num
   fmtId = fmtId > 0 ? 1 + ((fmtId - 1) % 58) : 0;
 
   switch (fmtId) {
-    case 0: return 'General'; // General
-    case 1: return '0'; // NoComFixed0
-    case 2: return '0.00'; // NoComFixed
-    case 3: return '#,##0'; // Fixed0
-    case 4: return '#,##0.00'; // Fixed
+    case 0:
+      return 'General'; // General
+    case 1:
+      return '0'; // NoComFixed0
+    case 2:
+      return '0.00'; // NoComFixed
+    case 3:
+      return '#,##0'; // Fixed0
+    case 4:
+      return '#,##0.00'; // Fixed
 
-    case 5: return getNum(params, false, false, currency); // Currency
-    case 6: return getNum(params, true, false, currency); // CoCurrency
-    case 7: return getNum(params, false, true, currency); // CurrencyDec
-    case 8: return getNum(params, true, true, currency); // CoCurrencyDec
+    case 5:
+      return getNum(params, false, false, currency); // Currency
+    case 6:
+      return getNum(params, true, false, currency); // CoCurrency
+    case 7:
+      return getNum(params, false, true, currency); // CurrencyDec
+    case 8:
+      return getNum(params, true, true, currency); // CoCurrencyDec
 
-    case 9: return getPer(params, false); // Pct0
-    case 10: return getPer(params, true); // Pct
+    case 9:
+      return getPer(params, false); // Pct0
+    case 10:
+      return getPer(params, true); // Pct
 
-    case 11: return '0.00E+00'; // Exp
+    case 11:
+      return '0.00E+00'; // Exp
 
-    case 12: return '# ?/?'; // Fract
-    case 13: return '# ??/??'; // FractBond
+    case 12:
+      return '# ?/?'; // Fract
+    case 13:
+      return '# ??/??'; // FractBond
 
-    case 14: return getDate(params); // MMDDYY
-    case 15: return getDate2(params, true, true); // DDMMMYY
-    case 16: return getDate2(params, true, false); // DDMMM
-    case 17: return getDate2(params, false, true); // MMMYY
+    case 14:
+      return getDate(params); // MMDDYY
+    case 15:
+      return getDate2(params, true, true); // DDMMMYY
+    case 16:
+      return getDate2(params, true, false); // DDMMM
+    case 17:
+      return getDate2(params, false, true); // MMMYY
 
-    case 18: return getTime2(params, false, true); // HHMMAP
-    case 19: return getTime2(params, true, true); // HHMMSSAP
-    case 20: return getTime(params); // HHMM
-    case 21: return getTime(params, true); // HHMMSS
+    case 18:
+      return getTime2(params, false, true); // HHMMAP
+    case 19:
+      return getTime2(params, true, true); // HHMMSSAP
+    case 20:
+      return getTime(params); // HHMM
+    case 21:
+      return getTime(params, true); // HHMMSS
 
-    case 22: return getDate(params) + ' ' + getTime(params); // MDYHMS
+    case 22:
+      return getDate(params) + ' ' + getTime(params); // MDYHMS
 
-    case 27: case 28: case 29: case 30: case 31:
+    case 27:
+    case 28:
+    case 29:
+    case 30:
+    case 31:
       return getDate(params);
 
-    case 32: case 33: case 34: case 35:
+    case 32:
+    case 33:
+    case 34:
+    case 35:
       return getTime(params, true);
 
-    case 36: return getDate(params);
+    case 36:
+      return getDate(params);
 
-    case 37: return getNum(params, false, false, ''); // Currency2
-    case 38: return getNum(params, true, false, ''); // CoCurrency2
-    case 39: return getNum(params, false, true, ''); // CurrencyDec2
-    case 40: return getNum(params, true, true, ''); // CoCurrencyDec2
+    case 37:
+      return getNum(params, false, false, ''); // Currency2
+    case 38:
+      return getNum(params, true, false, ''); // CoCurrency2
+    case 39:
+      return getNum(params, false, true, ''); // CurrencyDec2
+    case 40:
+      return getNum(params, true, true, ''); // CoCurrencyDec2
 
-    case 41: return getNum2(params, false, ''); // Acct
-    case 42: return getNum2(params, false, currency); // AcctCur
-    case 43: return getNum2(params, true, ''); // AcctDec
-    case 44: return getNum2(params, true, currency); // AcctDecCur
+    case 41:
+      return getNum2(params, false, ''); // Acct
+    case 42:
+      return getNum2(params, false, currency); // AcctCur
+    case 43:
+      return getNum2(params, true, ''); // AcctDec
+    case 44:
+      return getNum2(params, true, currency); // AcctDecCur
 
-    case 45: return `mm${params.timeSep ?? ':'}ss`; // MMSS
-    case 46: return `[h]${params.timeSep ?? ':'}mm${params.timeSep ?? ':'}ss`; // AbsHMMSS
-    case 47: return `mm${params.timeSep ?? ':'}ss.0`; // SS0
-    case 48: return '##0.0E+0'; // Eng
+    case 45:
+      return `mm${params.timeSep ?? ':'}ss`; // MMSS
+    case 46:
+      return `[h]${params.timeSep ?? ':'}mm${params.timeSep ?? ':'}ss`; // AbsHMMSS
+    case 47:
+      return `mm${params.timeSep ?? ':'}ss.0`; // SS0
+    case 48:
+      return '##0.0E+0'; // Eng
 
-    case 49: return '@'; // Text
+    case 49:
+      return '@'; // Text
 
-    case 50: case 51: case 52: case 53: case 54: case 55: case 56: case 57: case 58:
+    case 50:
+    case 51:
+    case 52:
+    case 53:
+    case 54:
+    case 55:
+    case 56:
+    case 57:
+    case 58:
       return getDate(params);
   }
   return 'General';

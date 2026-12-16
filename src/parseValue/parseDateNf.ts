@@ -5,11 +5,11 @@ import type { ParseDataNum } from './types.ts';
 import { LRUCache } from '../lruCache.ts';
 
 type LData = {
-  mon: [ string, number, string ][],
-  mp: boolean,
-  day: [ string, number, string ][],
-  dp: boolean,
-  l10n: LocaleData,
+  mon: [ string, number, string ][];
+  mp: boolean;
+  day: [ string, number, string ][];
+  dp: boolean;
+  l10n: LocaleData;
 };
 
 /*
@@ -39,6 +39,7 @@ Legend:
 Time is appended to each of these as they are inserted into the
 collection of valid dates below.
 */
+// dprint-ignore
 const okDateFormats = [
   // day-month-year
   '!d-m-y', '!d-m-Y', '!j-m-y', '!j-m-Y',
@@ -116,8 +117,12 @@ function addFormatToTrie (fmt: string, trie: DateTrieNode) {
   packDate('D ' + fmt + ' x', trie);
 }
 okDateFormats.forEach(fmt => {
-  if (!fmt.startsWith('?')) addFormatToTrie(fmt, dateTrieDM);
-  if (!fmt.startsWith('!')) addFormatToTrie(fmt, dateTrieMD);
+  if (!fmt.startsWith('?')) {
+    addFormatToTrie(fmt, dateTrieDM);
+  }
+  if (!fmt.startsWith('!')) {
+    addFormatToTrie(fmt, dateTrieMD);
+  }
 });
 
 const currentYear = new Date().getUTCFullYear();
@@ -143,14 +148,14 @@ const matchRec = (
 };
 
 type DtData = {
-  path?: string,
-  sep?: string,
-  day?: string,
-  tf?: number,
-  _mon?: string,
-  month?: number,
-  year?: number,
-  time?: number,
+  path?: string;
+  sep?: string;
+  day?: string;
+  tf?: number;
+  _mon?: string;
+  month?: number;
+  year?: number;
+  time?: number;
 };
 
 const nextToken = (str: string, node: DateTrieNode, data: DtData, lData: LData): DtData | undefined => {
@@ -200,8 +205,7 @@ const nextToken = (str: string, node: DateTrieNode, data: DtData, lData: LData):
     else if (t === 'F' || t === 'M') {
       const [ m, match ] = matchRec(str, lData.mon, lData.mp);
       if (match?.[2] === t) {
-        r = nextToken(str.slice(m.length), node[t],
-          { ...data, month: match[1], _mon: m, path: path + t }, lData);
+        r = nextToken(str.slice(m.length), node[t], { ...data, month: match[1], _mon: m, path: path + t }, lData);
       }
     }
     else if (t === 'l' || t === 'D') {
@@ -243,7 +247,8 @@ const nextToken = (str: string, node: DateTrieNode, data: DtData, lData: LData):
 };
 
 const normDateStr = (s: string): string => (
-  s.replace(/\s+/g, ' ').trim()
+  s.replace(/\s+/g, ' ')
+    .trim()
     .replace(/’/, "'")
     .replace(/\.$/, '')
     .toLowerCase()
@@ -319,9 +324,15 @@ export function parseDateNf (value: string, l10n: LocaleData): ParseDataNum | un
             found |= 4;
           }
         }
-        if (found === 3) { format = 16; } // MD
-        if (found === 6) { format = 17; } // YM
-        if (found === 7) { format = 14; } // YMD
+        if (found === 3) {
+          format = 16;
+        } // MD
+        if (found === 6) {
+          format = 17;
+        } // YM
+        if (found === 7) {
+          format = 14;
+        } // YMD
       }
       if (date.tf) {
         format = 22;

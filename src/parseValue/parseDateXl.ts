@@ -7,7 +7,8 @@ import type { ParseDataNum } from './types.ts';
 const currentYear = new Date().getUTCFullYear();
 
 const normDateStr = (s: string) => (
-  s.trim().replace(/\s+/g, ' ')
+  s.trim()
+    .replace(/\s+/g, ' ')
     .replace(/’/, "'")
     .replace(/\.$/, '')
     .toLowerCase()
@@ -187,7 +188,6 @@ export function parseDateXl (value: string, l10n: LocaleData): ParseDataNum | un
       serialDate = toSerialDate(toYY(e), parseWord(a), +c);
       formatId = DATE_SHORT;
     }
-
     else if (isDD(a, parseWord(c), toYY(e)) && isSepDMY(b) && (isMMMM(c) || isMMM(c)) && isSepDMY(d) && isYY(e)) {
       serialDate = toSerialDate(toYY(e), parseWord(c), +a);
       formatId = DATE_SHORT;
@@ -196,13 +196,11 @@ export function parseDateXl (value: string, l10n: LocaleData): ParseDataNum | un
       serialDate = toSerialDate(+e, parseWord(c), +a);
       formatId = DATE_SHORT;
     }
-
     // a leading 4-digit year is year-month-day in every locale
     else if (isYYYY(a) && isSep2(b) && isMM(c) && isSep2(d) && isDD(e, +c, +a)) {
       serialDate = toSerialDate(+a, +c, +e);
       formatId = DATE_FULL;
     }
-
     // year-month-day locales also read a 2-digit year first
     else if (isYMD) {
       if (isYY(a) && isSep2(b) && isMM(c) && isSep2(d) && isDD(e, +c, toYY(a))) {
@@ -210,7 +208,6 @@ export function parseDateXl (value: string, l10n: LocaleData): ParseDataNum | un
         formatId = DATE_FULL;
       }
     }
-
     else if (isMM(nMon) && isSep2(b) && isDD(nDay, +nMon, +e) && isSep2(d) && isYYYY(e)) {
       serialDate = toSerialDate(+e, +nMon, +nDay);
       formatId = DATE_FULL;
@@ -231,7 +228,6 @@ export function parseDateXl (value: string, l10n: LocaleData): ParseDataNum | un
       serialDate = toSerialDate(year, parseWord(c), +a);
       formatId = DATE_DM;
     }
-
     // two numbers: day and month in locale order, else month and year
     else if (isSep2(b) && isNum(a) && isNum(c)) {
       if (isYMD) {
@@ -267,7 +263,6 @@ export function parseDateXl (value: string, l10n: LocaleData): ParseDataNum | un
         }
       }
     }
-
     // "Apr 23" is a day unless the locale is day-month-year, where it is April 2023
     else if (!isDMY && (isMMM(a) || isMMMM(a)) && isSep(b) && isDD(c, parseWord(a))) {
       serialDate = toSerialDate(year, parseWord(a), +c);
@@ -281,7 +276,6 @@ export function parseDateXl (value: string, l10n: LocaleData): ParseDataNum | un
       serialDate = toSerialDate(toYY(c), parseWord(a), day);
       formatId = DATE_MY;
     }
-
     else if (isDD(a, parseWord(b), toYY(c)) && (isMMMM(b) || isMMM(b)) && isYY(c)) {
       serialDate = toSerialDate(toYY(c), parseWord(b), +a);
       formatId = DATE_SHORT;

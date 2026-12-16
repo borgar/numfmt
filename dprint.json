@@ -1,0 +1,15 @@
+{
+  "extends": [
+    "./node_modules/@borgar/codestyle/dprint.json"
+  ],
+  "typescript": {
+    "trailingCommas": "never"
+  },
+  "includes": [
+    "src/**/*.ts",
+    "./*.ts","**/*.json"
+  ],
+  "excludes": [
+    "src/locales.ts"
+  ]
+}

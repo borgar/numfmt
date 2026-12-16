@@ -52,10 +52,14 @@ export function parseLocaleInstr (value: string): LocaleInstruction {
     // code is a hex number that follows the convention xxyyzzzz, where:
     // ... xx = number system (unsupported currently)
     const c = (code >> 24) & 0xff;
-    if (c) { num = c; }
+    if (c) {
+      num = c;
+    }
     // ... yy = calendar format (Gregorian, Hijri, ...)
     const d = (code >> 16) & 0xff;
-    if (d) { cal = d; }
+    if (d) {
+      cal = d;
+    }
     // ... zzzz = LCID (locale code)
     const e = code & 0xffff;
     if (e === 0xF800) {
@@ -99,10 +103,14 @@ export function parseLocaleInstr (value: string): LocaleInstruction {
           // code is a hex number that follows the convention xxyy, where:
           // ... xx = number system (unsupported currently)
           const c = (code >> 8) & 0xff;
-          if (c) { num = c; }
+          if (c) {
+            num = c;
+          }
           // ... yy = calendar format (Gregorian, Hijri, ...)
           const d = code & 0xff;
-          if (d) { cal = d; }
+          if (d) {
+            cal = d;
+          }
         }
       }
     }

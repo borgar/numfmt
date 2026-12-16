@@ -2,7 +2,8 @@ import type { LocaleData } from '../locale.ts';
 import type { ParseDataNum } from './types.ts';
 
 const normAMPMStr = (s: string): string => (
-  s.replace(/\s+/g, '').trim()
+  s.replace(/\s+/g, '')
+    .trim()
     .replace(/\./g, '')
     .toLowerCase()
 );

@@ -11,7 +11,7 @@ export function toYMD_1900 (ord: number, leap1900 = true) {
       return [ 1900, 2, 29 ];
     }
     if (ord < 60) {
-      return [ 1900, (ord < 32 ? 1 : 2), ((ord - 1) % 31) + 1 ];
+      return [ 1900, ord < 32 ? 1 : 2, ((ord - 1) % 31) + 1 ];
     }
   }
   let l = ord + 68569 + 2415019;
@@ -43,7 +43,7 @@ export function toYMD_1317 (ord: number) {
     return [ 1317, 8, 29 ];
   }
   if (ord < 60) {
-    return [ 1317, (ord < 32 ? 9 : 10), 1 + ((ord - 2) % 30) ];
+    return [ 1317, ord < 32 ? 9 : 10, 1 + ((ord - 2) % 30) ];
   }
   const y = 10631 / 30;
   const shift1 = 8.01 / 60;

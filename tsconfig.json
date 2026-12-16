@@ -2,7 +2,7 @@
   "include": [
     "src/**/*",
     "test/**/*",
-    "eslint.config.mjs"
+    "oxlint.config.ts"
   ],
   "types": [ "node" ],
   "compilerOptions": {

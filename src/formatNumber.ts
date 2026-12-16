@@ -16,13 +16,27 @@ function meetsCondition (part: Partition, value: string | number | bigint): bool
     return true;
   }
   const [ operator, operand ] = part.condition;
-  if (operator === '=') { return value === operand; }
-  if (operator === '<>') { return value !== operand; }
-  if (typeof value === 'string') { return false; }
-  if (operator === '>') { return value > operand; }
-  if (operator === '<') { return value < operand; }
-  if (operator === '>=') { return value >= operand; }
-  if (operator === '<=') { return value <= operand; }
+  if (operator === '=') {
+    return value === operand;
+  }
+  if (operator === '<>') {
+    return value !== operand;
+  }
+  if (typeof value === 'string') {
+    return false;
+  }
+  if (operator === '>') {
+    return value > operand;
+  }
+  if (operator === '<') {
+    return value < operand;
+  }
+  if (operator === '>=') {
+    return value >= operand;
+  }
+  if (operator === '<=') {
+    return value <= operand;
+  }
   return false;
 }
 
