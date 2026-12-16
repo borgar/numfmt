@@ -90,7 +90,11 @@ export function parseFormatSection (inputTokens: Token[]) {
     // new partition
     else if (isNumOp(token, currentPattern)) {
       const pt = getPattern(currentPattern);
-      if (last && (isNumOp(last, currentPattern) || last.type === TOKEN_GROUP)) {
+      const lastIsGroup = (
+        last?.type === TOKEN_GROUP &&
+        isNumOp(inputTokens[index - 2], currentPattern)
+      );
+      if (last && (isNumOp(last, currentPattern) || lastIsGroup)) {
         // append to current
         pt.push((pt.pop() || '') + token.value);
         if (lastNumberChunk && 'num' in lastNumberChunk) {
@@ -143,7 +147,11 @@ export function parseFormatSection (inputTokens: Token[]) {
       part.scale = part.percent ? 100 / 1000 ** commaScales : 0.001 ** commaScales;
     }
     else if (type === TOKEN_GROUP) {
-      if (currentPattern === T_TYPE_INT) {
+      if (
+        currentPattern === T_TYPE_INT &&
+        last && isNumOp(last, currentPattern) &&
+        isNumOp(inputTokens[index + 1], currentPattern)
+      ) {
         part.grouping = true;
       }
       if (currentPattern === T_TYPE_DEN) {
@@ -538,6 +546,17 @@ export function parseFormatSection (inputTokens: Token[]) {
     if (part.int_pattern.length > 1) {
       part.grouping = false;
     }
+  }
+
+  // treats a grouped exponent integer as being at least "#,##0", so
+  // the exponent is a multiple of at least 4: "0,0E+0" emits "123E+4"
+  if (part.grouping && part.exponential) {
+    part.int_max = Math.max(part.int_max, 4);
+  }
+
+  // ignore the thousands scale in exponent patterns: "0,.0E+0"
+  if (part.exponential && commaScales) {
+    part.scale = part.percent ? 100 : 1;
   }
 
   return part;

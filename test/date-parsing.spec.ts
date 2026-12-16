@@ -1,7 +1,16 @@
 import { expect, test } from 'vitest';
-import { format } from '../src/index.ts';
+import { dateToSerial, format, parseDate } from '../src/index.ts';
 
 const date = 3290.1278435; // 1909-01-02 03:04:05.678
+
+test('parseDate accepts times on the last supported day in numfmt mode', () => {
+  const options = { locale: 'en-US', mode: 1 };
+  expect(parseDate('9999-12-31 23:59:59', options)).toEqual({
+    value: dateToSerial([ 9999, 12, 31, 23, 59, 59 ]),
+    formatId: 22
+  });
+  expect(parseDate('10000-01-01', options)).toBeUndefined();
+});
 
 test('Date specifiers:', () => {
   expect(format('s', date)).toBe('6');

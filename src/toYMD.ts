@@ -1,4 +1,4 @@
-import { EPOCH_1317, EPOCH_1904 } from './constants.ts';
+import { XDAYS_1904, EPOCH_1317, EPOCH_1904 } from './constants.ts';
 const floor = Math.floor;
 
 // https://www.codeproject.com/Articles/2750/Excel-Serial-Date-to-Day-Month-Year-and-Vice-Versa
@@ -28,7 +28,7 @@ export function toYMD_1900 (ord: number, leap1900 = true) {
 }
 
 export function toYMD_1904 (ord: number) {
-  return toYMD_1900(ord + 1462);
+  return toYMD_1900(ord + XDAYS_1904);
 }
 
 // https://web.archive.org/web/20080209173858/https://www.microsoft.com/globaldev/DrIntl/columns/002/default.mspx

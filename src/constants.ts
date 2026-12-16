@@ -11,6 +11,8 @@ export const u_MSEC = 2 ** 9; // millisecond
 // Excel date boundaries
 export const MIN_S_DATE = 0;
 export const MAX_S_DATE = 2958466;
+// Days from 1900-01-00 to 1904-01-01, the serial date 0 of the 1904 date system
+export const XDAYS_1904 = 1462;
 // Google date boundaries
 export const MIN_L_DATE = -694324;
 export const MAX_L_DATE = 35830291;
