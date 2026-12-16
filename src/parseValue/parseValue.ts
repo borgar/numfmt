@@ -62,15 +62,15 @@ export function parseValue (value: string, options?: ParseValueOptions): ParseDa
   if (options?.mode === 1) {
     return (
       parseNumberNf(value, l10n) ??
-      parseDateNf(value, l10n) ??
-      parseTimeNf(value, l10n) ??
-      parseBoolNf(value, l10n)
+        parseDateNf(value, l10n) ??
+        parseTimeNf(value, l10n) ??
+        parseBoolNf(value, l10n)
     );
   }
   return (
     parseNumberXl(value, l10n) ??
-    parseDateXl(value, l10n) ??
-    parseTimeXl(value, l10n) ??
-    parseBoolXl(value, l10n)
+      parseDateXl(value, l10n) ??
+      parseTimeXl(value, l10n) ??
+      parseBoolXl(value, l10n)
   );
 }

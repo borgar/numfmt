@@ -26,7 +26,7 @@ const getExp = (n: number, exp: number, l10n: LocaleData): [ string, string, str
   return [
     fixLocale(m + '', l10n),
     l10n.exponent,
-    (exp < 0 ? l10n.negative : l10n.positive),
+    exp < 0 ? l10n.negative : l10n.positive,
     x < 10 ? '0' : '',
     x
   ];

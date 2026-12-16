@@ -102,7 +102,9 @@ export function parseTimeXl (value: string, l10n: LocaleData, withDate = false):
   const pattern = parts.reduce((a, c) => a + c.type, '');
 
   const sss = allowedPatterns[pattern]?.(parts, withDate);
-  if (!sss) { return; }
+  if (!sss) {
+    return;
+  }
 
   const { h, m, s, f, ap, z } = sss;
   if (isDigits(h) && isDigits(m) && isDigits(s) && isFrac(f)) {

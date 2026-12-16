@@ -1,4 +1,22 @@
-import { TOKEN_AMPM, TOKEN_CHAR, TOKEN_COLOR, TOKEN_COMMA, TOKEN_CURRENCY, TOKEN_DATETIME, TOKEN_DURATION, TOKEN_ESCAPED, TOKEN_GENERAL, TOKEN_GROUP, TOKEN_HASH, TOKEN_MODIFIER, TOKEN_POINT, TOKEN_QMARK, TOKEN_SPACE, TOKEN_STRING, TOKEN_ZERO } from './constants.ts';
+import {
+  TOKEN_AMPM,
+  TOKEN_CHAR,
+  TOKEN_COLOR,
+  TOKEN_COMMA,
+  TOKEN_CURRENCY,
+  TOKEN_DATETIME,
+  TOKEN_DURATION,
+  TOKEN_ESCAPED,
+  TOKEN_GENERAL,
+  TOKEN_GROUP,
+  TOKEN_HASH,
+  TOKEN_MODIFIER,
+  TOKEN_POINT,
+  TOKEN_QMARK,
+  TOKEN_SPACE,
+  TOKEN_STRING,
+  TOKEN_ZERO
+} from './constants.ts';
 import { defaultLocale, getLocale, parseLocale, resolveLocale } from './locale.ts';
 import { getTokenHandlers } from './tokenHandlers.ts';
 import { lexer } from './tokenize.ts';

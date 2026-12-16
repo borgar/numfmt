@@ -1,3 +1,4 @@
+// dprint-ignore
 import {
   EPOCH_1900, EPOCH_1317,
   TOKEN_AMPM, TOKEN_ERROR, TOKEN_EXP, TOKEN_FILL, TOKEN_GENERAL, TOKEN_MINUS, TOKEN_PLUS, TOKEN_POINT, TOKEN_SKIP,
@@ -8,9 +9,9 @@ import {
   T_TYPE_B_YEAR_S, T_TYPE_B_YEAR, T_TYPE_DAY, T_TYPE_WEEKDAY_S, T_TYPE_WEEKDAY, T_TYPE_HOUR, T_TYPE_MNAME_S,
   T_TYPE_MNAME_1, T_TYPE_MNAME, T_TYPE_MIN, T_TYPE_MON, T_TYPE_HOUR_E, T_TYPE_MIN_E, T_TYPE_SEC_E, T_TYPE_SEC,
   TOKEN_CURRENCY
-
 } from './constants.ts';
 
+// dprint-ignore
 /**
  * A valid token type.
  *
@@ -69,15 +70,16 @@ export type TokenType = (
  */
 export type Token = {
   /** Token type. */
-  type: TokenType,
+  type: TokenType;
   /** The value of the token, cleaned of extra characters. */
-  value: string,
+  value: string;
   /** Raw token source. */
-  raw: string,
+  raw: string;
 };
 
 export type RenderRule = 'num+int' | 'num' | 'den';
 
+// dprint-ignore
 export type DateRenderToken =
   { type: (typeof T_TYPE_HOUR | typeof T_TYPE_DAY | typeof T_TYPE_MIN | typeof T_TYPE_SEC | typeof T_TYPE_MON),
     pad?: boolean,
@@ -97,6 +99,7 @@ export type DateRenderToken =
   used?: boolean,
   size: number };
 
+// dprint-ignore
 export type RenderToken =
   DateRenderToken |
   { type: typeof TOKEN_TEXT, value: string } |
@@ -127,56 +130,56 @@ export type SectionType =
   typeof T_TYPE_NUM;
 
 export type Partition = {
-  generated?: boolean,
-  clock: 12 | 24,
-  color?: number | string,
-  condition?: [ string, number ],
-  date: number,
-  den_min: number,
-  num_min: number,
-  int_max: number,
-  den_max: number,
-  frac_max: number,
-  frac_min: number,
-  date_eval: boolean,
-  date_system: typeof EPOCH_1900 | typeof EPOCH_1317,
+  generated?: boolean;
+  clock: 12 | 24;
+  color?: number | string;
+  condition?: [ string, number ];
+  date: number;
+  den_min: number;
+  num_min: number;
+  int_max: number;
+  den_max: number;
+  frac_max: number;
+  frac_min: number;
+  date_eval: boolean;
+  date_system: typeof EPOCH_1900 | typeof EPOCH_1317;
   dec_fractions?: boolean;
-  den_p: string,
-  den_pattern: string[],
-  denominator: number,
+  den_p: string;
+  den_pattern: string[];
+  denominator: number;
   exp_plus?: boolean;
   error?: boolean;
   exponential: boolean;
-  frac_pattern: string[],
-  fractions: boolean,
-  general: boolean,
-  grouping: boolean,
-  int_p: string,
-  int_pattern: string[],
-  integer: boolean,
-  locale: string,
-  man_p: string,
-  man_pattern: string[],
-  num_p: string,
-  num_pattern: string[],
-  parens: boolean,
-  pattern: string,
-  percent: boolean,
-  scale: number,
-  int_min: number,
-  sec_decimals: number,
-  text: boolean,
-  tokensUsed: number,
-  tokens: RenderToken[],
-  sysdate: boolean,
-  systime: boolean,
+  frac_pattern: string[];
+  fractions: boolean;
+  general: boolean;
+  grouping: boolean;
+  int_p: string;
+  int_pattern: string[];
+  integer: boolean;
+  locale: string;
+  man_p: string;
+  man_pattern: string[];
+  num_p: string;
+  num_pattern: string[];
+  parens: boolean;
+  pattern: string;
+  percent: boolean;
+  scale: number;
+  int_min: number;
+  sec_decimals: number;
+  text: boolean;
+  tokensUsed: number;
+  tokens: RenderToken[];
+  sysdate: boolean;
+  systime: boolean;
 };
 
 export type PatternParseData = {
-  pattern: string,
-  partitions: Partition[],
-  locale?: string,
-  error?: string
+  pattern: string;
+  partitions: Partition[];
+  locale?: string;
+  error?: string;
 };
 
 /**
@@ -185,7 +188,19 @@ export type PatternParseData = {
  */
 export type FormatInfo = {
   /** A string identifier for the type of the number formatter. */
-  type: ('currency' | 'date' | 'datetime' | 'error' | 'fraction' | 'general' | 'grouped' | 'number' | 'percent' | 'scientific' | 'text' | 'time');
+  type:
+    'currency' |
+    'date' |
+    'datetime' |
+    'error' |
+    'fraction' |
+    'general' |
+    'grouped' |
+    'number' |
+    'percent' |
+    'scientific' |
+    'text' |
+    'time';
   /** Corresponds to the output from isDateFormat. */
   isDate: boolean;
   /** Corresponds to the output from isTextFormat. */

@@ -7,10 +7,8 @@ import type { Partition, PatternParseData, RenderToken } from './types.ts';
 
 const maybeAddMinus = (part: Partition): void => {
   const [ op, val ] = part.condition ?? [ '', 0 ];
-  const exception = (
-    (val < 0 && (op === '<' || op === '<=' || op === '=')) ||
-    (val === 0 && (op === '<'))
-  );
+  const exception = (val < 0 && (op === '<' || op === '<=' || op === '=')) ||
+    (val === 0 && (op === '<'));
   if (!exception) {
     part.tokens.unshift({
       type: TOKEN_MINUS,

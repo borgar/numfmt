@@ -1,3 +1,4 @@
+// dprint-ignore
 import {
   u_YEAR, u_MONTH, u_DAY, u_HOUR, u_MIN, u_SEC, u_DSEC, u_CSEC, u_MSEC,
   EPOCH_1900, EPOCH_1317,
@@ -62,10 +63,18 @@ export function parseFormatSection (inputTokens: Token[]) {
   let commaScales = 0;
 
   const getPattern = (p: SectionType) => {
-    if (p === T_TYPE_DEN) { return part.den_pattern; }
-    if (p === T_TYPE_INT) { return part.int_pattern; }
-    if (p === T_TYPE_FRAC) { return part.frac_pattern; }
-    if (p === T_TYPE_MAN) { return part.man_pattern; }
+    if (p === T_TYPE_DEN) {
+      return part.den_pattern;
+    }
+    if (p === T_TYPE_INT) {
+      return part.int_pattern;
+    }
+    if (p === T_TYPE_FRAC) {
+      return part.frac_pattern;
+    }
+    if (p === T_TYPE_MAN) {
+      return part.man_pattern;
+    }
     return [];
   };
 
@@ -78,7 +87,6 @@ export function parseFormatSection (inputTokens: Token[]) {
       part.general = true;
       add({ type }, outputTokens);
     }
-
     // new partition
     else if (isNumOp(token, currentPattern)) {
       const pt = getPattern(currentPattern);
@@ -100,7 +108,6 @@ export function parseFormatSection (inputTokens: Token[]) {
         add(lastNumberChunk!, outputTokens);
       }
     }
-
     else if (type === TOKEN_PAREN) {
       if (token.value === '(') {
         part.parens = true;
@@ -111,7 +118,6 @@ export function parseFormatSection (inputTokens: Token[]) {
       // just print it
       add(token.value, outputTokens);
     }
-
     // vulgar fractions
     else if (type === TOKEN_SLASH) {
       haveSlash = true;
@@ -133,7 +139,6 @@ export function parseFormatSection (inputTokens: Token[]) {
         add(token.value, outputTokens);
       }
     }
-
     else if (type === TOKEN_COMMA) {
       add(',', outputTokens);
     }
@@ -154,16 +159,13 @@ export function parseFormatSection (inputTokens: Token[]) {
       }
       // else we just ignore it!
     }
-
     else if (type === TOKEN_SPACE) {
       add({ type }, outputTokens);
     }
-
     else if (type === TOKEN_BREAK) {
       partOver = true;
       break; // leave the ";" hanging
     }
-
     else if (type === TOKEN_TEXT) { // @
       part.text = true;
       add({ type, value: token.value }, outputTokens);
@@ -171,7 +173,6 @@ export function parseFormatSection (inputTokens: Token[]) {
     else if (type === TOKEN_PLUS || type === TOKEN_MINUS) {
       add({ type }, outputTokens);
     }
-
     // [h] [m] [s]
     // else if ((m = /^(?:\[(h+|m+|s+)\])/i.exec(s))) {
     else if (type === TOKEN_DURATION) {
@@ -217,7 +218,6 @@ export function parseFormatSection (inputTokens: Token[]) {
       part.sec_decimals = Math.max(part.sec_decimals, dec);
       add({ type: T_TYPE_SUBSEC, size: size, decimals: dec }, outputTokens);
     }
-
     else if (type === TOKEN_CALENDAR) {
       // signal date system (ignored if defined with [$-xxx])
       if (!haveLocale) {
@@ -234,7 +234,6 @@ export function parseFormatSection (inputTokens: Token[]) {
         }
       }
     }
-
     // hh:mm:ss YYYY-MM-DD
     else if (type === TOKEN_DATETIME) {
       // Excel is "mostly" case insensitive here except it checks the last used
@@ -316,7 +315,6 @@ export function parseFormatSection (inputTokens: Token[]) {
         add(bit, outputTokens);
       }
     }
-
     // AM/PM
     // See: https://github.com/SheetJS/sheetjs/issues/676
     else if (type === TOKEN_AMPM) {
@@ -325,7 +323,6 @@ export function parseFormatSection (inputTokens: Token[]) {
       part.date_eval = true;
       add({ type, short: token.value === 'A/P' }, outputTokens);
     }
-
     // escaped character, string
     else if (type === TOKEN_ESCAPED) {
       add({ type: TOKEN_STRING, value: token.value, escaped: true }, outputTokens);
@@ -333,7 +330,6 @@ export function parseFormatSection (inputTokens: Token[]) {
     else if (type === TOKEN_STRING || type === TOKEN_CHAR) {
       add(token.value, outputTokens);
     }
-
     // condition
     else if (type === TOKEN_CONDITION) {
       const parts = /^(<[=>]?|>=?|=)\s*(-?[.\d]+)$/.exec(token.value);
@@ -347,7 +343,6 @@ export function parseFormatSection (inputTokens: Token[]) {
         throw new Error('Invalid condition: ' + token.value);
       }
     }
-
     // locale code
     else if (type === TOKEN_LOCALE) {
       const props = parseLocaleInstr(token.value);
@@ -369,7 +364,6 @@ export function parseFormatSection (inputTokens: Token[]) {
       }
       haveLocale = true; // ignore any B2 & B1 tokens
     }
-
     // color
     else if (type === TOKEN_COLOR) {
       let cm: RegExpExecArray | null;
@@ -381,14 +375,12 @@ export function parseFormatSection (inputTokens: Token[]) {
         part.color = v;
       }
     }
-
     // percentage
     else if (type === TOKEN_PERCENT) {
       part.scale = 100 / 1000 ** commaScales;
       part.percent = true;
       add('%', outputTokens);
     }
-
     // decimal fraction
     else if (type === TOKEN_POINT) {
       add({ type, value: token.value }, outputTokens);
@@ -397,7 +389,6 @@ export function parseFormatSection (inputTokens: Token[]) {
         currentPattern = T_TYPE_FRAC;
       }
     }
-
     // exponent
     else if (type === TOKEN_EXP) {
       // Exponent pattern requires symbol to directly follow "E" but the
@@ -408,21 +399,17 @@ export function parseFormatSection (inputTokens: Token[]) {
       currentPattern = T_TYPE_MAN;
       add({ type: TOKEN_EXP, plus }, outputTokens);
     }
-
     // skip width
     else if (type === TOKEN_SKIP) {
       add({ type, value: token.value }, outputTokens);
     }
-
     // fill space with next char
     else if (type === TOKEN_FILL) {
       add({ type, value: token.value }, outputTokens);
     }
-
     else if (type === TOKEN_CURRENCY) {
       add({ type, value: token.value }, outputTokens);
     }
-
     else if (type === TOKEN_DBNUM) {
       // UNSUPPORTED:
       // - DBNum1 = NatNum4
@@ -434,20 +421,16 @@ export function parseFormatSection (inputTokens: Token[]) {
         throw new SyntaxError('Unknown modifier: ' + token.value);
       }
     }
-
     else if (type === TOKEN_NATNUM) {
       // NatNum: https://www.openoffice.org/api/docs/common/ref/com/sun/star/i18n/NativeNumberMode.html
       throw new SyntaxError('Unknown modifier: ' + token.value);
     }
-
     else if (type === TOKEN_MODIFIER) {
       throw new SyntaxError('Unknown modifier: ' + token.value);
     }
-
     else if (type === TOKEN_ERROR) {
       throw new SyntaxError(`Illegal character: ${patternSource}`);
     }
-
     else {
       throw new SyntaxError(`Unknown token ${type} in ${patternSource}`);
     }

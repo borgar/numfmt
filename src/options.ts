@@ -5,40 +5,40 @@ export type FormatOptions = {
    * Both `dateErrorThrows` and `dateErrorNumber` override this setting.
    * @default '######'
    */
-  overflow: string,
+  overflow: string;
 
   /**
    * Should the formatter throw an error when trying to format a date that is out of bounds?
    * @default false
    */
-  dateErrorThrows: boolean,
+  dateErrorThrows: boolean;
 
   /**
    * Should the formatter emit a number when trying to format a date that is out of bounds?
    * This is default behaviour by Google Sheets. `dateErrorThrows` overrides this setting.
    * @default true
    */
-  dateErrorNumber: boolean,
+  dateErrorNumber: boolean;
 
   /**
    * Should the formatter switch to a plain string number format when trying to
    * format a bigint that is out of bounds of regular JS numbers?
    * @default false
    */
-  bigintErrorNumber: boolean,
+  bigintErrorNumber: boolean;
 
   /**
    * Extends the allowed range of dates from Excel bounds (1900–9999) to Google Sheet bounds (0–99999).
    * @default true
    */
-  dateSpanLarge: boolean,
+  dateSpanLarge: boolean;
 
   /**
    * Simulate the Lotus 1-2-3 [1900 leap year bug](https://docs.microsoft.com/en-us/office/troubleshoot/excel/wrongly-assumes-1900-is-leap-year).
    * It is a requirement in the Ecma OOXML specification so it is on by default.
    * @default true
    */
-  leap1900: boolean,
+  leap1900: boolean;
 
   /**
    * Use the [1904 date system](https://learn.microsoft.com/en-us/office/troubleshoot/excel/1900-and-1904-date-system),
@@ -52,7 +52,7 @@ export type FormatOptions = {
    * space, but in many cases you may desire a non-breaking-space instead.
    * @default false
    */
-  nbsp: boolean,
+  nbsp: boolean;
 
   /**
    * Should the formatter throw an error if a provided pattern is invalid.
@@ -60,21 +60,21 @@ export type FormatOptions = {
    * string (see _invalid_ in this type).
    * @default true
    */
-  throws: boolean,
+  throws: boolean;
 
   /**
    * The string emitted when formatter fails to parse a pattern and has been instructed
    * not to throw an error.
    * @default '######'
    */
-  invalid: string,
+  invalid: string;
 
   /**
    * A BCP 47 string tag or Excel [MsoLanguageID](https://docs.microsoft.com/en-us/office/vba/api/office.msolanguageid). Locale default is english with a `\u00a0`
    * grouping symbol (see [addLocale](#addLocale))
    * @default ''
    */
-  locale: string | number,
+  locale: string | number;
 
   /**
    * Normally when date objects are used with the formatter, time zone is taken
@@ -82,7 +82,7 @@ export type FormatOptions = {
    * ignore the timezone offset.
    * @default false
    */
-  ignoreTimezone: boolean,
+  ignoreTimezone: boolean;
 
   /**
    * Integer grouping sizes. You may desire to emit numbers in standards other than the common 3 digits
@@ -90,7 +90,7 @@ export type FormatOptions = {
    * group, and the second grouping size is used for more significant groups (e.g. `[3, 2]` => "12,34,56,789").
    * @default [ 3, 3 ]
    */
-  grouping: [ number, number ] | [ number ],
+  grouping: [ number, number ] | [ number ];
 
   /**
    * Automatically resolve indexed colors to hex when outputting colors (red => #f00);
@@ -99,7 +99,7 @@ export type FormatOptions = {
    * the number will instead by emitted allowing you to index against a custom palette.
    * @default true
    */
-  indexColors: boolean,
+  indexColors: boolean;
 
   /**
    * When the formatter encounters `_` it normally emits a single space instead
@@ -108,7 +108,7 @@ export type FormatOptions = {
    * one.
    * @default ''
    */
-  skipChar: string,
+  skipChar: string;
 
   /**
    * When the formatter encounters `*` it normally emits nothing instead of the
@@ -116,7 +116,7 @@ export type FormatOptions = {
    * to a character will make the formatter emit that followed by the next one.
    * @default ''
    */
-  fillChar: string,
+  fillChar: string;
 };
 
 export const defaultOptions: FormatOptions = {
