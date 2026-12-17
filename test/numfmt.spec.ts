@@ -1,7 +1,7 @@
 /* globals process */
 /* eslint-disable no-loss-of-precision */
 import { expect, test } from 'vitest';
-import { getTimeZoneName, getTimeZoneOffset } from './utils.ts';
+import { getTimeZoneOffset, getUTCOffset } from './utils.ts';
 import { format as numfmt, isDateFormat, isPercentFormat, isTextFormat } from '../src/index.ts';
 
 test('near zero negatives:', () => {
@@ -76,7 +76,7 @@ test('isText:', () => {
 
 test('Date object as a value:', () => {
   process.env.TZ = 'Etc/UTC';
-  expect(getTimeZoneName()).toBe('Coordinated Universal Time');
+  expect(getUTCOffset(), 'Timezone is UTC').toBe(0);
 
   expect(numfmt('0.######', new Date(1900, 1 - 1, 0))).toBe('0.');
   expect(numfmt('0.######', new Date(1900, 1 - 1, 1))).toBe('1.');

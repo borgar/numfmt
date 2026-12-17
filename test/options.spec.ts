@@ -1,6 +1,6 @@
 /* global process */
 import { expect, test } from 'vitest';
-import { getTimeZoneName } from './utils.ts';
+import { getUTCOffset } from './utils.ts';
 import { format } from '../src/index.ts';
 
 const excelOpts = { dateSpanLarge: false, dateErrorNumber: false };
@@ -84,7 +84,7 @@ test('option: grouping', () => {
 if (parseInt(process.version.replace(/^v/, ''), 10) >= 14) {
   test('option: ignoreTimezone', () => {
     process.env.TZ = 'Asia/Calcutta';
-    expect(getTimeZoneName(), 'Timezone is IST').toBe('India Standard Time');
+    expect(getUTCOffset(), 'Timezone is IST').toBe(330);
     const baseDate = new Date(2000, 0, 1);
     expect(baseDate.toUTCString(), 'Date has a timezone').toBe('Fri, 31 Dec 1999 18:30:00 GMT');
     const gmtStr = 'ddd, dd mmm yyyy hh:mm:ss "GMT"';

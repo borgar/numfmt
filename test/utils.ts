@@ -6,9 +6,8 @@ import { format } from '../src/index.ts';
 
 const VALUE_ERROR = '#VALUE!';
 
-export function getTimeZoneName (): string {
-  const ds = new Date().toString();
-  return ds.replace(/^.*GMT\+\d{4} \((.*?)\)$/, '$1');
+export function getUTCOffset (): number {
+  return -new Date(2000, 0, 1).getTimezoneOffset() | 0;
 }
 
 export function getTimeZoneOffset (d: Date): number {
