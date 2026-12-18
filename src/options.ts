@@ -45,7 +45,7 @@ export type FormatOptions = {
    * where serial date 0 is 1904-01-01. Dates are must be within Excel bounds (`dateSpanLarge` is ignored).
    * @default false
    */
-  epoch1904: boolean,
+  epoch1904: boolean;
 
   /**
    * Emit regular vs. non-breaking spaces. By default the output will use a regular

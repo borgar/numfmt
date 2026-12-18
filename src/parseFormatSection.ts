@@ -90,10 +90,8 @@ export function parseFormatSection (inputTokens: Token[]) {
     // new partition
     else if (isNumOp(token, currentPattern)) {
       const pt = getPattern(currentPattern);
-      const lastIsGroup = (
-        last?.type === TOKEN_GROUP &&
-        isNumOp(inputTokens[index - 2], currentPattern)
-      );
+      const lastIsGroup = last?.type === TOKEN_GROUP &&
+        isNumOp(inputTokens[index - 2], currentPattern);
       if (last && (isNumOp(last, currentPattern) || lastIsGroup)) {
         // append to current
         pt.push((pt.pop() || '') + token.value);
