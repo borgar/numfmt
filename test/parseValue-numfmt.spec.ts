@@ -630,6 +630,17 @@ describe('parseValue: NUMFMT mode', () => {
     }
   });
 
+  test.each([ '(12.34', '($1,234.50', '(12%', '(1.25e2' ])('rejects an unclosed negative amount %s', input => {
+    expect(parseNumber(input, { mode: 1 })).toBeUndefined();
+    expect(parseValue(input, { mode: 1 })).toBeUndefined();
+  });
+
+  test('requires both parentheses with a localized decimal separator', () => {
+    const options = { locale: 'de', mode: 1 };
+    expect(parseNumber('(1.234,50', options)).toBeUndefined();
+    expect(parseValue('(1.234,50)', options)).toEqual({ value: -1234.5, formatId: 4 });
+  });
+
   test('parseNumber locale support', () => {
     // can parse numbers in any language
     expect(parseNumber('1,234,567.89', { locale: 'en', mode: 1 })).toEqual({ value: 1234567.89, formatId: 4 });
