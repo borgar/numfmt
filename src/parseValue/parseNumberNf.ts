@@ -142,7 +142,7 @@ export function parseNumberNf (value: string, l10n: LocaleData): ParseDataNum | 
     i++;
   }
 
-  if (i !== value.length) {
+  if (i !== value.length || openParen !== closeParen) {
     return undefined;
   }
 
