@@ -28,7 +28,7 @@ const DAYSIZE = 86400;
  */
 export function dateToSerial (
   date: Date | number[],
-  options?: { ignoreTimezone?: boolean; }
+  options?: { ignoreTimezone?: boolean }
 ): number | undefined {
   let ts = undefined;
   if (Array.isArray(date)) {
@@ -93,7 +93,7 @@ export function dateFromSerial (
     leap1900?: boolean;
   }
 ): [ number, number, number, number, number, number ] {
-  let date = (serialDate | 0);
+  let date = serialDate | 0;
   const t = DAYSIZE * (serialDate - date);
   let time = floor(t); // in seconds
   // date "epsilon" correction

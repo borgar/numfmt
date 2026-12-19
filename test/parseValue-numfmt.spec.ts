@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { getTimeZoneName, isLeapYear } from './utils.ts';
+import { getUTCOffset, isLeapYear } from './utils.ts';
 import { addLocale, dateToSerial, format, parseBool, parseDate, parseNumber, parseTime, parseValue } from '../src/index.ts';
 import { getLocale, listLocales } from '../src/locale.ts';
 
@@ -545,7 +545,7 @@ const tests: [ string, number | boolean | null, number | null ][] = [
 describe('parseValue: NUMFMT mode', () => {
   describe('parseValue functions correctly', () => {
     process.env.TZ = 'Asia/Calcutta';
-    expect(getTimeZoneName(), 'Timezone is IST').toBe('India Standard Time');
+    expect(getUTCOffset(), 'Timezone is IST').toBe(330);
 
     expect(
       parseNumber('-123', { mode: 1 }),

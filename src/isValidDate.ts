@@ -1,7 +1,7 @@
 export const daysInMonth = (y: number, m: number): number => {
   // february
   if (m === 2) {
-    const isLeapYear = (((y % 4 === 0) && (y % 100 !== 0)) || (y % 400 === 0));
+    const isLeapYear = ((y % 4 === 0) && (y % 100 !== 0)) || (y % 400 === 0);
     // 1900 is a leap year in Excel
     return (isLeapYear || y === 1900) ? 29 : 28;
   }

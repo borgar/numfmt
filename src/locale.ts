@@ -8,6 +8,7 @@ import { lexer } from './tokenize.ts';
 const re_locale = /^([a-z\d]+)(?:[_-]([a-z\d]+))?(?:\.([a-z\d]+))?(?:@([a-z\d]+))?$/i;
 const locales: Record<string, LocaleData> = {};
 
+// dprint-ignore
 /**
  * A list of the names of the months of the year.
  */
@@ -226,42 +227,42 @@ export type LocaleData = {
      * Year of a date.
      * @default "y".
      */
-    dy?: string,
+    dy?: string;
     /**
      * Month of a date.
      * @default "m".
      */
-    dm?: string,
+    dm?: string;
     /**
      * Day of a date.
      * @default "d".
      */
-    dd?: string,
+    dd?: string;
     /**
      * Hours of time.
      * @default "h".
      */
-    th?: string,
+    th?: string;
     /**
      * Minutes of time.
      * @default "m".
      */
-    tm?: string,
+    tm?: string;
     /**
      * Seconds of time.
      * @default "s".
      */
-    ts?: string,
+    ts?: string;
     /**
      * Weekday (alt.).
      * @default "a".
      */
-    wd?: string,
+    wd?: string;
     /**
      * Era name.
      * @default "g".
      */
-    en?: string,
+    en?: string;
   };
   /**
    * The currency symbol used by the Locale.
@@ -273,8 +274,8 @@ export type LocaleData = {
    */
   format?: LocalFormat;
   /**
-  * A format pattern to use when [$-x-sysdate] is found in a pattern.
-  * @default "dd mmmm yyyy"
+   * A format pattern to use when [$-x-sysdate] is found in a pattern.
+   * @default "dd mmmm yyyy"
    */
   sysdate?: string;
   /**
@@ -311,9 +312,48 @@ const baseLocaleData: LocaleData = {
   nan: 'NaN',
   infinity: '∞',
   ampm: [ 'AM', 'PM' ],
-  mmmm6: [ 'Muharram', 'Safar', 'Rabiʻ I', 'Rabiʻ II', 'Jumada I', 'Jumada II', 'Rajab', 'Shaʻban', 'Ramadan', 'Shawwal', 'Dhuʻl-Qiʻdah', 'Dhuʻl-Hijjah' ],
-  mmm6: [ 'Muh.', 'Saf.', 'Rab. I', 'Rab. II', 'Jum. I', 'Jum. II', 'Raj.', 'Sha.', 'Ram.', 'Shaw.', 'Dhuʻl-Q.', 'Dhuʻl-H.' ],
-  mmmm: [ 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December' ],
+  mmmm6: [
+    'Muharram',
+    'Safar',
+    'Rabiʻ I',
+    'Rabiʻ II',
+    'Jumada I',
+    'Jumada II',
+    'Rajab',
+    'Shaʻban',
+    'Ramadan',
+    'Shawwal',
+    'Dhuʻl-Qiʻdah',
+    'Dhuʻl-Hijjah'
+  ],
+  mmm6: [
+    'Muh.',
+    'Saf.',
+    'Rab. I',
+    'Rab. II',
+    'Jum. I',
+    'Jum. II',
+    'Raj.',
+    'Sha.',
+    'Ram.',
+    'Shaw.',
+    'Dhuʻl-Q.',
+    'Dhuʻl-H.'
+  ],
+  mmmm: [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December'
+  ],
   mmm: [ 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec' ],
   dddd: [ 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday' ],
   ddd: [ 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat' ],

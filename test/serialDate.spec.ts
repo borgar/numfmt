@@ -1,7 +1,7 @@
 /* globals process */
 
 import { describe, expect, test } from 'vitest';
-import { getTimeZoneName } from './utils.ts';
+import { getUTCOffset } from './utils.ts';
 import { dateToSerial, dateFromSerial } from '../src/index.ts';
 
 function round (n: number): number {
@@ -10,7 +10,7 @@ function round (n: number): number {
 
 test('dateToSerial (Date)', () => {
   process.env.TZ = 'Asia/Calcutta';
-  expect(getTimeZoneName(), 'Timezone is IST').toBe('India Standard Time');
+  expect(getUTCOffset(), 'Timezone is IST').toBe(330);
 
   const testYMD = (y: number, m: number, d: number, hh: number, mm: number, ss: number, tz = false) => {
     const dt = new Date(y, m - 1, d, hh, mm, ss);
@@ -54,10 +54,7 @@ test('dateToSerial (Array)', () => {
 
 test('dateFromSerial', () => {
   process.env.TZ = 'Europe/Amsterdam';
-  expect(
-    /^Central European (Standard|Summer) Time$/.test(getTimeZoneName()),
-    'Timezone is what we think it is'
-  ).toBeTruthy();
+  expect(getUTCOffset(), 'Timezone is CET').toBe(60);
 
   expect(
     dateFromSerial(1234),

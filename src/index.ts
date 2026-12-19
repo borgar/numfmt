@@ -26,6 +26,7 @@ export type {
   FormatDateInfo,
   FormatInfo
 } from './types.ts';
+// dprint-ignore
 /**
  * @ignore
  */

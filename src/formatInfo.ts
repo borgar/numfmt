@@ -1,4 +1,28 @@
-import { u_YEAR, u_MONTH, u_DAY, u_HOUR, u_MIN, u_SEC, T_TYPE_YEAR, T_TYPE_YEAR_S, T_TYPE_B_YEAR, T_TYPE_B_YEAR_S, T_TYPE_MON, T_TYPE_MNAME, T_TYPE_MNAME_S, T_TYPE_MNAME_1, T_TYPE_WEEKDAY, T_TYPE_WEEKDAY_S, T_TYPE_DAY, T_TYPE_HOUR, T_TYPE_MIN, T_TYPE_SEC, TOKEN_AMPM, TOKEN_CURRENCY, TOKEN_STRING } from './constants.ts';
+import {
+  u_YEAR,
+  u_MONTH,
+  u_DAY,
+  u_HOUR,
+  u_MIN,
+  u_SEC,
+  T_TYPE_YEAR,
+  T_TYPE_YEAR_S,
+  T_TYPE_B_YEAR,
+  T_TYPE_B_YEAR_S,
+  T_TYPE_MON,
+  T_TYPE_MNAME,
+  T_TYPE_MNAME_S,
+  T_TYPE_MNAME_1,
+  T_TYPE_WEEKDAY,
+  T_TYPE_WEEKDAY_S,
+  T_TYPE_DAY,
+  T_TYPE_HOUR,
+  T_TYPE_MIN,
+  T_TYPE_SEC,
+  TOKEN_AMPM,
+  TOKEN_CURRENCY,
+  TOKEN_STRING
+} from './constants.ts';
 import { getLocale, type LocaleData } from './locale.ts';
 import type { FormatDateInfo, FormatInfo, Partition } from './types.ts';
 
@@ -81,8 +105,7 @@ export function info (partitions: Partition[], l10n?: LocaleData | string | numb
   // currency identifier may be passed in, but otherwise we report
   // if we find any known glyph in the tokens
   const currencySymbol = l10n?.currency ?? '$';
-  const isCurrency = (
-    !output.isDate &&
+  const isCurrency = !output.isDate &&
     !output.isText &&
     !partPos.error &&
     partPos.tokens.some(tok => {
@@ -90,8 +113,7 @@ export function info (partitions: Partition[], l10n?: LocaleData | string | numb
         (tok.type === TOKEN_CURRENCY && tok.value === currencySymbol) ||
         (tok.type === TOKEN_STRING && tok.value === currencySymbol && !tok.escaped)
       );
-    })
-  );
+    });
 
   let codeType = 'G';
   let codeNum = (frac_max >= 0) ? Math.min(15, frac_max) : 0;

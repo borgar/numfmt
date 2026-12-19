@@ -21,7 +21,9 @@ const _parseDataCache = new LRUCache<string, CacheData>(MAX_CACHED_PATTERNS);
  * @returns The parsed pattern data.
  */
 export function prepareFormatterData (pattern: string, shouldThrow = false, limitPatternLength = false): CacheData {
-  if (!pattern) { pattern = 'General'; }
+  if (!pattern) {
+    pattern = 'General';
+  }
 
   try {
     if (limitPatternLength && pattern.length > 255) {

@@ -8,8 +8,10 @@
     "build": "NODE_ENV=production tsdown",
     "build:all": "npm run build && npm run docs",
     "docs": "typedoc && concat-md tempdocs > API.md && rm -rf tempdocs",
-    "check": "npm run test && npm run lint && npm run typecheck",
-    "lint": "eslint src test",
+    "check": "npm run test && npm run fmt:check && npm run lint && npm run typecheck",
+    "lint": "oxlint src test",
+    "fmt": "dprint fmt",
+    "fmt:check": "dprint check",
     "release": "git diff --exit-code && PACKAGE_VERSION=$(jq -r .version package.json) && echo \"About to tag and push v$PACKAGE_VERSION. Continue? (y/n)\" && read -r REPLY && [ \"$REPLY\" = \"y\" ] && git tag --annotate v$PACKAGE_VERSION --message=v$PACKAGE_VERSION && git push origin v$PACKAGE_VERSION",
     "test": "SKIPTABLES=1 vitest run",
     "test-all": "vitest run",
@@ -38,9 +40,14 @@
   ],
   "tsdown": [
     {
-      "entry": [ "src/index.ts" ],
+      "entry": [
+        "src/index.ts"
+      ],
       "platform": "neutral",
-      "format": [ "esm", "cjs" ],
+      "format": [
+        "esm",
+        "cjs"
+      ],
       "sourcemap": true
     }
   ],
@@ -66,17 +73,15 @@
   ],
   "license": "MIT",
   "devDependencies": {
-    "@borgar/eslint-config": "~4.1.0",
-    "@eslint/js": "~10.0.1",
+    "@borgar/codestyle": "~1.0.1",
     "@types/node": "~26.6.6",
     "concat-md": "~0.5.1",
-    "eslint": "~10.15.0",
     "globals": "~17.14.0",
-    "typedoc": "~0.28.20",
+    "oxlint": "~1.98.0",
     "tsdown": "~0.23.7",
+    "typedoc": "~0.28.20",
     "typedoc-plugin-markdown": "~4.14.1",
     "typescript": "~5.9.3",
-    "typescript-eslint": "~8.73.0",
     "vitest": "~5.1.1"
   },
   "allowScripts": {

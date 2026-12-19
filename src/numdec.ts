@@ -1,12 +1,12 @@
 import { round } from './round.ts';
 
 export type NumInfo = {
-  total: number,
-  sign: number,
-  digits: number,
-  period: number,
-  int: number,
-  frac: number
+  total: number;
+  sign: number;
+  digits: number;
+  period: number;
+  int: number;
+  frac: number;
 };
 
 const zero: NumInfo = {
@@ -23,7 +23,9 @@ export default function numdec (value: number, incl_sign = true): NumInfo {
   const v = Math.abs(value);
 
   // shortcut zero
-  if (!v) { return zero; }
+  if (!v) {
+    return zero;
+  }
 
   const signSize = (incl_sign && value < 0) ? 1 : 0;
   const intPart = Math.floor(v);

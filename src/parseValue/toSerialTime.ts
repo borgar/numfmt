@@ -25,9 +25,15 @@ export function toSerialTime (h: string, m: string, s: string, f: string, ampm: 
   }
 
   let overflow = 0;
-  if (min >= 60) { overflow++; }
-  if (sec >= 60) { overflow++; }
-  if (hrs >= 24) { overflow++; }
+  if (min >= 60) {
+    overflow++;
+  }
+  if (sec >= 60) {
+    overflow++;
+  }
+  if (hrs >= 24) {
+    overflow++;
+  }
   if (overflow > 1) {
     return NaN;
   }

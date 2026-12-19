@@ -5,10 +5,14 @@ import { general } from './general.ts';
 import { toYMD } from './toYMD.ts';
 import { defaultLocale, type LocaleData } from './locale.ts';
 import {
-  u_DSEC, u_CSEC, u_MSEC,
+  u_DSEC,
+  u_CSEC,
+  u_MSEC,
   EPOCH_1317,
-  MIN_S_DATE, MAX_S_DATE,
-  MIN_L_DATE, MAX_L_DATE,
+  MIN_S_DATE,
+  MAX_S_DATE,
+  MIN_L_DATE,
+  MAX_L_DATE,
   XDAYS_1904,
   TOKEN_STRING,
   TOKEN_SPACE,
@@ -310,14 +314,14 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
       if (rule) {
         if (
           (rule === 'num' && have_fraction) ||
-          (rule === 'num+int' && have_fraction && integer) ||
+          (rule === 'num+int' && have_fraction && (integer || part.int_min)) ||
           (rule === 'den' && have_fraction)
         ) {
           ret.push(tok.value.replaceAll(' ', padQ));
         }
         else if (
           (rule === 'num' && part.num_min > 0 || part.den_min > 0) ||
-          (rule === 'num+int' && part.den_min > 0 && (integer || part.num_min)) ||
+          (rule === 'num+int' && part.den_min > 0 && (integer || part.int_min || part.num_min)) ||
           (rule === 'den' && part.den_min > 0 || part.den_min > 0)
         ) {
           ret.push(padQ.repeat(tok.value.length));
@@ -331,7 +335,7 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
       if (tok.rule === 'num+int') {
         if (
           (have_fraction || part.num_min || part.den_min) &&
-          (integer || part.num_min)
+          (integer || part.int_min || part.num_min)
         ) {
           ret.push(padQ);
         }
@@ -487,7 +491,9 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
       counter.den += len;
     }
     else if (tokenType === T_TYPE_YEAR) {
-      if (year < 0) { ret.push(l10n.negative); }
+      if (year < 0) {
+        ret.push(l10n.negative);
+      }
       ret.push(String(Math.abs(year)).padStart(4, '0'));
     }
     else if (tokenType === T_TYPE_YEAR_S) {
@@ -495,7 +501,7 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
       ret.push(y < 10 ? '0' : '', y);
     }
     else if (tokenType === T_TYPE_MON) {
-      ret.push((tok.pad && month < 10 ? '0' : ''), month);
+      ret.push(tok.pad && month < 10 ? '0' : '', month);
     }
     else if (tokenType === T_TYPE_MNAME_1) {
       // This is what Excel does.
@@ -537,17 +543,17 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
       ret.push(l10n.dddd[weekday]);
     }
     else if (tokenType === T_TYPE_DAY) {
-      ret.push((tok.pad && day < 10 ? '0' : ''), day);
+      ret.push(tok.pad && day < 10 ? '0' : '', day);
     }
     else if (tokenType === T_TYPE_HOUR) {
       const h = hour % part.clock || (part.clock < 24 ? part.clock : 0);
-      ret.push((tok.pad && h < 10 ? '0' : ''), h);
+      ret.push(tok.pad && h < 10 ? '0' : '', h);
     }
     else if (tokenType === T_TYPE_MIN) {
-      ret.push((tok.pad && minute < 10 ? '0' : ''), minute);
+      ret.push(tok.pad && minute < 10 ? '0' : '', minute);
     }
     else if (tokenType === T_TYPE_SEC) {
-      ret.push((tok.pad && second < 10 ? '0' : ''), second);
+      ret.push(tok.pad && second < 10 ? '0' : '', second);
     }
     else if (tokenType === T_TYPE_SUBSEC) {
       ret.push(l10n.decimal);
