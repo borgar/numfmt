@@ -90,11 +90,6 @@ export const T_TYPE_B_YEAR_S = 'B-YEAR-SHORT';
  */
 export const MAX_CACHED_PATTERNS = 1000;
 
-/**
- * Longest format pattern accepted, matching Excel's limit.
- */
-export const MAX_PATTERN_LENGTH = 255;
-
 export const indexColors = [
   '#000000',
   '#FFFFFF',
