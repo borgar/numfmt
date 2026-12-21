@@ -1,4 +1,4 @@
-import { MAX_CACHED_PATTERNS, TOKEN_ERROR } from './constants.ts';
+import { MAX_CACHED_PATTERNS, MAX_PATTERN_LENGTH, TOKEN_ERROR } from './constants.ts';
 import { createPartition } from './createPartition.ts';
 import { LRUCache } from './lruCache.ts';
 import { parsePattern } from './parsePattern.ts';
@@ -27,6 +27,10 @@ export function prepareFormatterData (pattern: string, shouldThrow = false): Cac
   let parseData = _parseDataCache.get(pattern);
   if (!parseData) {
     try {
+      if (pattern.length > MAX_PATTERN_LENGTH) {
+        throw new Error('Format pattern exceeds 255 characters');
+      }
+
       parseData = parsePattern(pattern);
       _parseDataCache.set(pattern, parseData);
     }
