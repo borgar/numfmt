@@ -8,14 +8,22 @@ const fixLocale = (s: string, l10n: LocaleData): string => {
   return s.replace(/\./, l10n.decimal);
 };
 
-const getExp = (n: number, exp: number, l10n: LocaleData): [ string, string, string, string, number ] => {
+const getExp = (
+  n: number,
+  exp: number,
+  l10n: LocaleData,
+  width: number
+): [ string, string, string, string, number ] => {
   let m: number;
   if (n === 1) {
     m = n;
   }
   else {
-    // from an exponent of ±99 on, Excel keeps five significant digits, not six
-    m = round(n, Math.abs(exp) >= 99 ? 4 : 5);
+    // the mantissa gets what is left of the width after the lead digit, the point,
+    // and the exponent ("E+" and two or three digits): 5 decimals at 11 characters.
+    // Excel already reserves three exponent digits from ±99 on, not ±100.
+    const expDigits = Math.abs(exp) >= 99 ? 3 : 2;
+    m = round(n, Math.max(0, width - 4 - expDigits));
   }
   // rounding the mantissa may carry it to 10 (9.999997 -> 10)
   if (m >= 10) {
@@ -32,7 +40,12 @@ const getExp = (n: number, exp: number, l10n: LocaleData): [ string, string, str
   ];
 };
 
-export function general (ret: (string | number)[], value: number | string, l10n: LocaleData) {
+export function general (
+  ret: (string | number)[],
+  value: number | string,
+  l10n: LocaleData,
+  width = 11
+) {
   if (typeof value === 'string') {
     // special case for: [<-25]General;[>25]General;General;General
     ret.push(value);
@@ -40,7 +53,10 @@ export function general (ret: (string | number)[], value: number | string, l10n:
   else {
     const int = value | 0;
     // Excel writes a subnormal number as 0
-    if (value === int || Math.abs(value) < MIN_NORMAL) {
+    if (Math.abs(value) < MIN_NORMAL) {
+      ret.push(0);
+    }
+    else if (value === int && String(Math.abs(int)).length <= width) {
       ret.push(Math.abs(int));
     }
     else {
@@ -53,42 +69,44 @@ export function general (ret: (string | number)[], value: number | string, l10n:
       }
 
       // The application shall attempt to display the full number
-      // up to 11 digits (inc. decimal point).
+      // up to 11 digits (inc. decimal point). The width option sets that limit.
       const num_dig = numdec(v);
-      if (exp >= -4 && exp <= -1) {
-        const o = v.toPrecision(10 + exp).replace(/\.?0+$/, '');
+      // significant digits that fit in "0.000ddd" vs. "d.ddE-04"
+      const fixedSig = width - 1 + exp;
+      if (exp >= -4 && exp <= -1 && num_dig.total > width && fixedSig >= Math.max(1, width - 5)) {
+        const o = v.toPrecision(fixedSig).replace(/\.?0+$/, '');
         ret.push(fixLocale(o, l10n));
       }
-      else if (exp === 10) {
-        // 11 integer digits leave no room for decimals: round to an integer
+      else if (exp === width - 1) {
+        // as many integer digits as the width leave no room for decimals: round to an integer
         const r = Math.round(v);
-        if (r < 1e11) {
+        if (r < 10 ** width) {
           ret.push(r);
         }
         else {
-          ret.push(...getExp(1, 11, l10n));
+          ret.push(...getExp(1, width, l10n, width));
         }
       }
-      else if (Math.abs(exp) <= 9) {
-        if (num_dig.total <= 11) {
-          const o = round(v, 9).toFixed(num_dig.frac);
+      else if (exp <= width - 2 && exp >= -9) {
+        if (num_dig.total <= width) {
+          const o = round(v, width - 2).toFixed(num_dig.frac);
           ret.push(fixLocale(o, l10n));
         }
-        else if (exp === 9) {
+        else if (exp === width - 2) {
           ret.push(Math.round(v));
         }
-        else if (exp >= 0 && exp < 9) {
-          ret.push(fixLocale(String(round(v, 9 - exp)), l10n));
+        else if (exp >= 0 && exp < width - 2) {
+          ret.push(fixLocale(String(round(v, width - 2 - exp)), l10n));
         }
         else {
-          ret.push(...getExp(n, exp, l10n));
+          ret.push(...getExp(n, exp, l10n, width));
         }
       }
-      else if (num_dig.total >= 12) {
-        ret.push(...getExp(n, exp, l10n));
+      else if (num_dig.total > width) {
+        ret.push(...getExp(n, exp, l10n, width));
       }
       else {
-        ret.push(fixLocale(round(v, 9).toFixed(num_dig.frac), l10n));
+        ret.push(fixLocale(round(v, width - 2).toFixed(num_dig.frac), l10n));
       }
     }
   }
