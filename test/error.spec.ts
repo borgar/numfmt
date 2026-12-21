@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { format, isDateFormat, isPercentFormat, isTextFormat } from '../src/index.ts';
+import { format, formatColor, isDateFormat, isPercentFormat, isTextFormat, isValidFormat } from '../src/index.ts';
 
 const excelOpts = { dateSpanLarge: false, dateErrorNumber: false };
 
@@ -281,4 +281,23 @@ test('The "E" and "e" operators', () => {
   expect(format('0 E+ 0', 1)).toBe('1 E +0');
 
   expect(format('e-m', 1)).toBe('1900-1');
+});
+
+test('Pattern length enforcement', () => {
+  const literal = 'x'.repeat(247);
+  const atLimit = '[red]0"' + literal + '"';
+  const overLimit = atLimit + '%';
+  expect(atLimit).toHaveLength(255);
+  expect(format(atLimit, 1)).toBe('1' + literal);
+  expect(isValidFormat(atLimit)).toBe(true);
+  expect(formatColor(atLimit, 1)).toBe('red');
+  expect(() => format(overLimit, 1)).toThrow(/255/);
+  expect(format(overLimit, 1, { throws: false, invalid: '#VALUE!' })).toBe('#VALUE!');
+  expect(isValidFormat(overLimit)).toBe(false);
+  expect(() => formatColor(overLimit, 1)).toThrow(/255/);
+  expect(formatColor(overLimit, 1, { throws: false })).toBeUndefined();
+  expect(() => expect(formatColor(overLimit, 1))).toThrow(/255/);
+  const unicodePattern = '0"' + '😀'.repeat(126) + '"';
+  expect(isValidFormat(unicodePattern)).toBe(true);
+  expect(isValidFormat(unicodePattern + '%')).toBe(false);
 });
