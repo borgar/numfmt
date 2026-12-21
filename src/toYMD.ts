@@ -36,9 +36,6 @@ export function toYMD_1904 (ord: number) {
 // > operating systems that support Arabic locales, Microsoft Office,
 // > COM, Visual Basic, VBA, and SQL Server 2000.
 export function toYMD_1317 (ord: number) {
-  if (ord === 60) {
-    throw new Error('#VALUE!');
-  }
   if (ord <= 1) {
     return [ 1317, 8, 29 ];
   }
@@ -62,7 +59,7 @@ export function toYMD_1317 (ord: number) {
 export function toYMD (ord: number, system = 0, leap1900 = true) {
   const int = floor(ord);
   if (system === EPOCH_1317) {
-    return toYMD_1317(int);
+    return toYMD_1317(!leap1900 && int <= 60 ? int - 1 : int);
   }
   if (system === EPOCH_1904) {
     return toYMD_1904(int);

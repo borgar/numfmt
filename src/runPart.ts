@@ -275,6 +275,14 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
       }
       return opts.overflow;
     }
+    // Hijri day 60 is the 29 February 1900 of the leap year bug, which has no Hijri date.
+    // This is a gap inside the date range, so we do not fall back to emitting the number.
+    if (part.date_eval && part.date_system === EPOCH_1317 && opts.leap1900 && ord === 60) {
+      if (opts.dateErrorThrows) {
+        throw new Error('Date out of bounds');
+      }
+      return opts.overflow;
+    }
   }
 
   const padQ = pad('?', opts.nbsp);
