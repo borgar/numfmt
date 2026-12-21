@@ -120,6 +120,15 @@ export type FormatOptions = {
    * @default ''
    */
   fillChar: string;
+
+  /**
+   * The number of characters the General format tries to fit a number into. This
+   * stands in for the cell width: Excel drops decimals from a number in a narrow cell,
+   * and then switches to scientific notation (`1.23E+08`, `1.2E+08`, `1E+08`).
+   * If even the shortest format doesn't fit, the formatter emits it anyway.
+   * @default 11
+   */
+  generalWidth: number;
 };
 
 export const defaultOptions: FormatOptions = {
@@ -138,5 +147,6 @@ export const defaultOptions: FormatOptions = {
   grouping: [ 3, 3 ],
   indexColors: true,
   skipChar: '',
-  fillChar: ''
+  fillChar: '',
+  generalWidth: 11
 };

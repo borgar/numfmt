@@ -271,7 +271,7 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
       }
       if (opts.dateErrorNumber) {
         const _ret = (negativeDate || value < 0) ? [ l10n.negative ] : [];
-        return general(_ret, value, l10n).join('');
+        return general(_ret, value, l10n, opts.generalWidth).join('');
       }
       return opts.overflow;
     }
@@ -361,7 +361,7 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
       ret.push(part.date ? tok.value : l10n.decimal);
     }
     else if (tokenType === TOKEN_GENERAL) {
-      general(ret, value, l10n);
+      general(ret, value, l10n, opts.generalWidth);
     }
     else if (tokenType === TOKEN_EXP) {
       ret.push(l10n.exponent);
