@@ -16,6 +16,9 @@ export type FormatOptions = {
   /**
    * Should the formatter emit a number when trying to format a date that is out of bounds?
    * This is default behaviour by Google Sheets. `dateErrorThrows` overrides this setting.
+   *
+   * The maximum and minimum date bounds are set by `dateSpanLarge` or `epoch1904`. A date
+   * inside those bounds that the format can't show emits `overflow` instead of a number.
    * @default true
    */
   dateErrorNumber: boolean;
