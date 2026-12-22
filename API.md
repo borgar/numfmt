@@ -904,7 +904,9 @@ type FormatOptions = {
   dateErrorNumber: boolean;
   dateErrorThrows: boolean;
   dateSpanLarge: boolean;
+  epoch1904: boolean;
   fillChar: string;
+  generalWidth: number;
   grouping: [number, number] | [number];
   ignoreTimezone: boolean;
   indexColors: boolean;
@@ -925,10 +927,12 @@ Options that control the behavior of the formatter.
 | Property | Type | Description |
 | ------ | ------ | ------ |
 | <a id="property-biginterrornumber"></a> `bigintErrorNumber` | `boolean` | Should the formatter switch to a plain string number format when trying to format a bigint that is out of bounds of regular JS numbers? **Default** `false` |
-| <a id="property-dateerrornumber"></a> `dateErrorNumber` | `boolean` | Should the formatter emit a number when trying to format a date that is out of bounds? This is default behaviour by Google Sheets. `dateErrorThrows` overrides this setting. **Default** `true` |
+| <a id="property-dateerrornumber"></a> `dateErrorNumber` | `boolean` | Should the formatter emit a number when trying to format a date that is out of bounds? This is default behaviour by Google Sheets. `dateErrorThrows` overrides this setting. The maximum and minimum date bounds are set by `dateSpanLarge` or `epoch1904`. A date inside those bounds that the format can't show emits `overflow` instead of a number. **Default** `true` |
 | <a id="property-dateerrorthrows"></a> `dateErrorThrows` | `boolean` | Should the formatter throw an error when trying to format a date that is out of bounds? **Default** `false` |
 | <a id="property-datespanlarge"></a> `dateSpanLarge` | `boolean` | Extends the allowed range of dates from Excel bounds (1900–9999) to Google Sheet bounds (0–99999). **Default** `true` |
+| <a id="property-epoch1904"></a> `epoch1904` | `boolean` | Use the [1904 date system](https://learn.microsoft.com/en-us/office/troubleshoot/excel/1900-and-1904-date-system), where serial date 0 is 1904-01-01. Dates are must be within Excel bounds (`dateSpanLarge` is ignored). **Default** `false` |
 | <a id="property-fillchar"></a> `fillChar` | `string` | When the formatter encounters `*` it normally emits nothing instead of the `*` and the next character (like Excel TEXT function does). Setting this to a character will make the formatter emit that followed by the next one. **Default** `''` |
+| <a id="property-generalwidth"></a> `generalWidth` | `number` | The number of characters the General format tries to fit a number into. This stands in for the cell width: Excel drops decimals from a number in a narrow cell, and then switches to scientific notation (`1.23E+08`, `1.2E+08`, `1E+08`). If even the shortest format doesn't fit, the formatter emits it anyway. **Default** `11` |
 | <a id="property-grouping"></a> `grouping` | \[`number`, `number`\] \| \[`number`\] | Integer grouping sizes. You may desire to emit numbers in standards other than the common 3 digits per group (e.g. "123,456,789"). The first grouping size is used for the least significant integer group, and the second grouping size is used for more significant groups (e.g. `[3, 2]` => "12,34,56,789"). **Default** `[ 3, 3 ]` |
 | <a id="property-ignoretimezone"></a> `ignoreTimezone` | `boolean` | Normally when date objects are used with the formatter, time zone is taken into account and the date is adjusted into UTC. This option makes the formatter ignore the timezone offset. **Default** `false` |
 | <a id="property-indexcolors"></a> `indexColors` | `boolean` | Automatically resolve indexed colors to hex when outputting colors (red => #f00); When indexed color modifiers are used (`[Color 1]`) the formatter will convert the index into the corresponding hex color of the default palette. When this option is set to false, the number will instead by emitted allowing you to index against a custom palette. **Default** `true` |
