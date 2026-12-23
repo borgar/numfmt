@@ -52,3 +52,14 @@ test('a required zero integer keeps its separator when the fraction has optional
   expect(format('0 #/#', 1.5)).toBe('1 1/2');
   expect(format('# #/#', 0.5)).toBe('1/2');
 });
+
+test('text before a fraction is kept when there is no integer', () => {
+  expect(format('"x"?/?', 0.5)).toBe('x1/2');
+  expect(format('"x"?/?', -0.5)).toBe('-x1/2');
+  expect(format('"about "?/?', 0.5)).toBe('about 1/2');
+  expect(format('(?/?)', -0.5)).toBe('-(1/2)');
+  expect(format('"x"0/0', 0)).toBe('x0/1');
+  expect(format('"~ "??/??', 1.5)).toBe('~  3/2 ');
+  // with an integer it is a separator, and hidden along with it
+  expect(format('#" and "?/?', 0.5)).toBe('     1/2');
+});
