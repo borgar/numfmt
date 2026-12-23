@@ -310,6 +310,8 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
     return l;
   };
 
+  // the space of a hidden integer stays when the numerator is padded: "# ?/?"
+  const num_padded = part.num_pattern[0]?.startsWith('?');
   let denominator_fixed = false;
   const counter = { int: 0, frac: 0, man: 0, num: 0, den: 0 };
   for (let ti = 0, tl = part.tokens.length; ti < tl; ti++) {
@@ -328,9 +330,8 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
           ret.push(tok.value.replaceAll(' ', padQ));
         }
         else if (
-          (rule === 'num' && part.num_min > 0 || part.den_min > 0) ||
-          (rule === 'num+int' && part.den_min > 0 && (integer || part.int_min || part.num_min)) ||
-          (rule === 'den' && part.den_min > 0 || part.den_min > 0)
+          (rule === 'num' && part.num_min > 0) ||
+          (part.den_min > 0 && (rule !== 'num+int' || integer || part.int_min || num_padded))
         ) {
           ret.push(padQ.repeat(tok.value.length));
         }
@@ -343,7 +344,7 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
       if (tok.rule === 'num+int') {
         if (
           (have_fraction || part.num_min || part.den_min) &&
-          (integer || part.int_min || part.num_min)
+          (integer || part.int_min || num_padded)
         ) {
           ret.push(padQ);
         }

@@ -528,7 +528,7 @@ export function parseFormatSection (inputTokens: Token[]) {
         continue;
       }
       const nextType = outputTokens[i + 1].type;
-      if (nextType === T_TYPE_NUM) {
+      if (nextType === T_TYPE_NUM && part.integer) {
         tok.rule = 'num+int';
       }
       else if (nextType === T_TYPE_DIV) {
