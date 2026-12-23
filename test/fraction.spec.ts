@@ -34,6 +34,19 @@ test('More fraction cases', () => {
   expect(format('# #/#', 12.345)).toBe('12 1/3');
 });
 
+test('zeros pad the start of a denominator', () => {
+  expect(format('0/00', 0.5)).toBe('1/02');
+  expect(format('00/00', -0.25)).toBe('-01/04');
+  expect(format('0/00', 1.42)).toBe('71/50');
+  expect(format('0/000', 0.5)).toBe('1/002');
+  expect(format('0 0/00', 1.5)).toBe('1 1/02');
+  expect(format('0 0/00', 1)).toBe('1 0/01');
+  expect(format('?/00', 0.5)).toBe('1/02');
+  expect(format('0/#0', 0.5)).toBe('1/2');
+  expect(format('0/0??', 0.5)).toBe('1/02 ');
+  expect(format('0/??', 0.5)).toBe('1/2 ');
+});
+
 test('Improper fractions close to a whole number', () => {
   // the best fraction is the whole number over 1, not 0/1
   expect(format('?/?', 1.05)).toBe('1/1');
