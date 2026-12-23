@@ -486,7 +486,8 @@ export function parseFormatSection (inputTokens: Token[]) {
   else {
     part.num_min = countNonHash(num_pat);
     part.den_max = den_pat.length;
-    part.den_min = countNonHash(den_pat);
+    // a fixed denominator takes no space when an optional numerator is hidden: "# #/8"
+    part.den_min = (part.num_min || !/[1-9]/.test(den_pat)) ? countNonHash(den_pat) : 0;
   }
 
   part.int_p = intPattern;

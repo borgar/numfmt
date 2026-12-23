@@ -46,6 +46,30 @@ test('Improper fractions close to a whole number', () => {
   expect(format('?/?', 0.95)).toBe('1/1');
 });
 
+test('a fixed denominator is shown with its numerator', () => {
+  expect(format('# 0/4', 1)).toBe('1 0/4');
+  expect(format('0 0/4', 0)).toBe('0 0/4');
+  expect(format('0 0/16', 2.01)).toBe('2 0/16');
+  expect(format('0 00/16', 1.999)).toBe('2 00/16');
+  expect(format('0" and "0/8', -3)).toBe('-3 and 0/8');
+  expect(format('0/4', 0)).toBe('0/4');
+  expect(format('0/4', 0.01)).toBe('0/4');
+  expect(format('?/8', 0)).toBe('0/8');
+  expect(format('?/8', 0.05)).toBe('0/8');
+  expect(format('??/16', 0.005)).toBe(' 0/16');
+  expect(format('#/100', 0.001)).toBe('0/100');
+});
+
+test('a fixed denominator is hidden with its numerator', () => {
+  expect(format('# #/8', 1)).toBe('1');
+  expect(format('0 #/8', 0.01)).toBe('0');
+  expect(format('# #/100', 1)).toBe('1');
+  expect(format('0" and "#/100', 1.001)).toBe('1');
+  expect(format('# #/8', 1.5)).toBe('1 4/8');
+  expect(format('# ?/8', 1)).toBe('1    ');
+  expect(format('# ??/16', 0)).toBe('0      ');
+});
+
 test('a required zero integer keeps its separator when the fraction has optional digits', () => {
   expect(format('0 #/#', 0.5)).toBe('0 1/2');
   expect(format('0 #/?', 0.5)).toBe('0 1/2');
