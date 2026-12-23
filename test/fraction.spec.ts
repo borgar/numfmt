@@ -63,3 +63,14 @@ test('text before a fraction is kept when there is no integer', () => {
   // with an integer it is a separator, and hidden along with it
   expect(format('#" and "?/?', 0.5)).toBe('     1/2');
 });
+
+test('the space of a hidden integer is only kept when the numerator is padded', () => {
+  expect(format('# ?/?', 0.5)).toBe(' 1/2');
+  expect(format('# 0/0', 0.5)).toBe('1/2');
+  expect(format('# 0/0', -0.5)).toBe('-1/2');
+  expect(format('## 0/0', 0)).toBe('0/1');
+  expect(format('#" "0/0', 0.5)).toBe('1/2');
+  expect(format('#" and "0/0', 0.5)).toBe('1/2');
+  expect(format('# 0/0', 1.5)).toBe('1 1/2');
+  expect(format('0 0/0', 0.5)).toBe('0 1/2');
+});
