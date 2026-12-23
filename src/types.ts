@@ -142,6 +142,7 @@ export type Partition = {
   frac_max: number;
   frac_min: number;
   date_eval: boolean;
+  duration: boolean;
   date_system: typeof EPOCH_1900 | typeof EPOCH_1317;
   dec_fractions?: boolean;
   den_p: string;

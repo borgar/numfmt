@@ -96,7 +96,13 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
     date = Math.trunc(value);
   }
   let negativeDate = false;
-  if (opts.epoch1904 && part.date && typeof value === 'number' && value < 0) {
+  // A negative duration is its absolute value with a minus in front ("[h]:mm" shows -1.5 as "-36:00"),
+  // like all negative dates in the 1904 system. "[h]:mm" has a time in it, so it is subject to date bounds.
+  const durationMin = !part.date_eval ? -Infinity : opts.dateSpanLarge ? MIN_L_DATE : MIN_S_DATE;
+  if (
+    part.date && typeof value === 'number' && value < 0 &&
+    (opts.epoch1904 || (part.duration && value >= durationMin))
+  ) {
     negativeDate = true;
     value = -value;
     date = -date;

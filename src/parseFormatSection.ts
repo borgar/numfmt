@@ -188,6 +188,7 @@ export function parseFormatSection (inputTokens: Token[]) {
       }
       // signal date calc and track smallest needed unit
       part.date = part.date | bit.size;
+      part.duration = true;
       dateChunks.push(bit);
       add(bit, outputTokens);
     }
@@ -451,6 +452,11 @@ export function parseFormatSection (inputTokens: Token[]) {
     (part.exponential && ((part.int_pattern.length || part.frac_pattern.length) * part.man_pattern.length) === 0)
   ) {
     throw new SyntaxError(`Invalid pattern: ${patternSource}`);
+  }
+
+  // elapsed time next to a calendar date ("yyyy-mm-dd [h]") is not a duration
+  if (part.date & (u_YEAR | u_MONTH | u_DAY)) {
+    part.duration = false;
   }
 
   const intPattern = part.int_pattern.join('');
