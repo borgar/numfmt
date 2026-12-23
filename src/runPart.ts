@@ -163,7 +163,8 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
   const group_sec = opts.grouping[1] ?? group_pri;
 
   // using vulgar fractions
-  const fixed_slash = !part.error && (part.num_p.includes('0') || part.den_p.includes('0'));
+  const fixed_den = part.denominator && isFinite(part.denominator) ? String(part.denominator) : '';
+  const fixed_slash = !part.error && (part.num_p.includes('0') || (!fixed_den && part.den_p.includes('0')));
 
   let have_fraction = fixed_slash;
   if (part.fractions && typeof value === 'number') {
@@ -171,10 +172,10 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
     const _dec = Math.abs(part.integer ? value % 1 : value);
     if (_dec) {
       have_fraction = true;
-      if (part.denominator && isFinite(part.denominator)) {
-        denominator += part.denominator;
+      if (fixed_den) {
+        denominator = fixed_den;
         numerator += roundBinary(_dec * (1 + Number.EPSILON) * part.denominator);
-        if (numerator === '0') {
+        if (part.integer && numerator === '0') {
           numerator = '';
           denominator = '';
           have_fraction = fixed_slash;
@@ -194,7 +195,7 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
     else if (!value && !part.integer) {
       have_fraction = true;
       numerator = '0';
-      denominator = '1';
+      denominator = fixed_den || '1';
     }
     // a fraction that rounds up to a whole carries into the integer
     if (part.integer && numerator && numerator === denominator) {
@@ -205,6 +206,9 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
     }
     if (part.integer && !have_fraction && !integer) {
       integer = '0';
+    }
+    if (have_fraction && !denominator) {
+      denominator = fixed_den;
     }
   }
 
@@ -480,7 +484,7 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
           const c = tok.num.charCodeAt(i);
           if ((c > CHAR_0 && c <= CHAR_9) || (denominator_fixed && c === CHAR_0)) {
             denominator_fixed = true;
-            digit = opts.nbsp ? '\u00a0' : ' ';
+            digit = part.den_min ? padQ : '';
           }
           else if (
             !denominator_fixed &&
