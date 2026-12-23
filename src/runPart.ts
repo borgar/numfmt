@@ -473,7 +473,13 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
       counter.num += digitsStart(numerator, part.num_p, tok.num, counter.num);
     }
     else if (tokenType === T_TYPE_DEN) {
-      const o = counter.den;
+      let o = counter.den;
+      if (denominator && !part.denominator) {
+        // aligned left, except that "0" and "#" pad it at the start: "0/00"
+        const den_pattern = part.den_pattern[0];
+        const missing = Math.max(den_pattern.length - denominator.length, 0);
+        o -= Math.min(den_pattern.search(/[^0#]|$/), missing);
+      }
       for (let i = 0; i < len; i++) {
         let digit = denominator[i + o];
         if (!digit) {
