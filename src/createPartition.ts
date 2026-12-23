@@ -24,6 +24,7 @@ export function createPartition (tokens?: RenderToken[]): Partition {
     date: 0,
     tokensUsed: 0,
     date_eval: false,
+    duration: false,
     date_system: EPOCH_1900,
     sec_decimals: 0,
     general: false,

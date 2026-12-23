@@ -270,3 +270,24 @@ test('Excel 1900 bug: OFF', () => {
   expect(format(ISODATE, 1, { leap1900: false })).toBe('1899-12-31');
   expect(format(ISODATE, 0, { leap1900: false })).toBe('1899-12-30');
 });
+
+test('negative durations are as long as positive ones', () => {
+  expect(format('[h]:mm', -1 / 1440)).toBe('-0:01');
+  expect(format('[h]:mm', -0.51)).toBe('-12:14');
+  expect(format('[h]:mm:ss', -1.5)).toBe('-36:00:00');
+  expect(format('[h]:mm:ss', -24.625)).toBe('-591:00:00');
+  expect(format('[mm]:ss', -0.51)).toBe('-734:24');
+  expect(format('[s].00', -1.25 / 86400)).toBe('-1.25');
+  expect(format('[h]:mm:ss.000', -1.25 / 86400)).toBe('-0:00:01.250');
+  // elapsed time alone has no lower bound
+  const strict = { dateSpanLarge: false, dateErrorThrows: true };
+  expect(format('[h]', -24.625, strict)).toBe('-591');
+  expect(format('[m]', -442.5, strict)).toBe('-637200');
+  expect(() => format('[h]:mm', -24.625, strict)).toThrow();
+  // the minus goes in front, or is up to the negative section
+  expect(format('"x "[h]', -1.5)).toBe('-x 36');
+  expect(format('[h]:mm;-[h]:mm', -1.5)).toBe('-36:00');
+  expect(format('[h]:mm;([h]:mm)', -1.5)).toBe('(36:00)');
+  // next to a date it is the time of the day before zero
+  expect(format('yyyy-mm-dd hh:mm', -0.25)).toBe('1899-12-29 18:00');
+});
