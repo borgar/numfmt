@@ -99,9 +99,15 @@ export function parsePattern (pattern: string): PatternParseData {
       partitions[0].condition = [ '>', 0 ];
     }
 
+    // a text part does not apply to numbers, so it is not one of the "else" partitions
+    const textLast = !!text_partition && partitions.length > 1;
+    if (textLast) {
+      partitions.splice(partitions.indexOf(text_partition!), 1);
+    }
+
     // conditional patterns get a volatile minus on the "else" partitions
     const numParts = partitions.length;
-    if (numParts === 1) {
+    if (numParts === 1 && !textLast) {
       // provide a fallback pattern if there isn't one
       partitions[1] = parseFormatSection(tokenize('General'));
       partitions[1].generated = true;
@@ -115,18 +121,23 @@ export function parsePattern (pattern: string): PatternParseData {
       const part1 = partitions[0];
       const part2 = partitions[1];
       // first part follows standard < <= = rules
-      maybeAddMinus(part1);
-      // second part uses standard as well *if it has conditions*
-      if (part2.condition) {
-        maybeAddMinus(part2);
+      if (part2) {
+        maybeAddMinus(part1);
       }
       else {
+        part1.tokens.unshift({ type: TOKEN_MINUS, volatile: true });
+      }
+      // second part uses standard as well *if it has conditions*
+      if (part2?.condition) {
+        maybeAddMinus(part2);
+      }
+      else if (part2) {
         // ...else it *seems* to follow logic based on first condition
         const cond = part1.condition;
         if (
           cond && (
             cond[0] === '=' ||
-            (cond[1] >= 0 && (cond[0] === '>' || cond[0] === '>='))
+            (cond[1] > 0 && (cond[0] === '>' || cond[0] === '>='))
           )
         ) {
           part2.tokens.unshift({ type: TOKEN_MINUS, volatile: true });
@@ -134,8 +145,16 @@ export function parsePattern (pattern: string): PatternParseData {
       }
     }
     else {
-      // 3 and 4 part patterns
+      // 3 and 4 part patterns: a second part without a condition is for negative
+      // numbers, as in a pattern with no conditions, and the third is for the rest
+      if (!partitions[1].condition) {
+        partitions[1].condition = [ '<', 0 ];
+      }
       partitions.forEach(maybeAddMinus);
+    }
+
+    if (textLast) {
+      partitions[3] = text_partition!;
     }
   }
   // if this is not a conditional, then we ensure we have all 4 partitions
