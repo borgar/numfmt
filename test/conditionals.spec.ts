@@ -575,3 +575,40 @@ test('secondary only conditional', () => {
   expect(format('"A-"0;[<>11]"B-"0;"C-"0', -1)).toBe('-B-1');
   expect(format('"A-"0;[<>11]"B-"0;"C-"0', 0)).toBe('B-0');
 });
+
+test('second part without a condition is for negative numbers when there is a third', () => {
+  expect(format('[>=100]"A"0;"B"0;"C"0', 150)).toBe('A150');
+  expect(format('[>=100]"A"0;"B"0;"C"0', 5)).toBe('C5');
+  expect(format('[>=100]"A"0;"B"0;"C"0', 0)).toBe('C0');
+  expect(format('[>=100]"A"0;"B"0;"C"0', -5)).toBe('B5');
+  expect(format('[=0]"A"0;"B"0;"C"0', 0)).toBe('A0');
+  expect(format('[=0]"A"0;"B"0;"C"0', 5)).toBe('C5');
+  expect(format('[=0]"A"0;"B"0;"C"0', -5)).toBe('B5');
+  expect(format('[<100]"A"0;"B"0;"C"0', -5)).toBe('-A5');
+  expect(format('[<100]"A"0;"B"0;"C"0', 150)).toBe('C150');
+  expect(format('[>0]0;-0;"zero"', 0)).toBe('zero');
+  expect(format('[>0]0;-0;"zero"', -5)).toBe('-5');
+  expect(format('[>=100]"A"0;"B"0;"C"0;"D"@', 5)).toBe('C5');
+  expect(format('[>=100]"A"0;"B"0;"C"0;"D"@', 'x')).toBe('Dx');
+});
+
+test('second part has no automatic minus after [>0] or [>=0]', () => {
+  expect(format('[>0]"A"0;"B"0', -5)).toBe('B5');
+  expect(format('[>=0]"A"0;"B"0', -5)).toBe('B5');
+  expect(format('[>0]0;(0)', -5)).toBe('(5)');
+  expect(format('[>0]"A"0', -5)).toBe('5');
+  expect(format('[>1]"A"0;"B"0', -5)).toBe('-B5');
+  expect(format('[>=1]"A"0;"B"0', -5)).toBe('-B5');
+});
+
+test('text part of a conditional pattern does not apply to numbers', () => {
+  expect(format('[>=100]"A"0;"B"0;"T"@', 150)).toBe('A150');
+  expect(format('[>=100]"A"0;"B"0;"T"@', 5)).toBe('B5');
+  expect(format('[>=100]"A"0;"B"0;"T"@', -5)).toBe('-B5');
+  expect(format('[>=100]"A"0;"B"0;"T"@', 'x')).toBe('Tx');
+  expect(format('[>=100]"A"0;[<0]"B"0;"T"@', 5)).toBe('######');
+  expect(format('[>=100]"A"0;[<0]"B"0;"T"@', 'x')).toBe('Tx');
+  expect(format('[>=100]"A"0;"T"@', 5)).toBe('######');
+  expect(format('[>=100]"A"0;"T"@', 'x')).toBe('Tx');
+  expect(format('[<0]"A"0;"T"@', -5)).toBe('-A5');
+});
