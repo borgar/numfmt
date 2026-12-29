@@ -34,6 +34,13 @@ describe('parseValue: EXCEL mode', () => {
     }
   });
 
+  test('leading zeros do not count toward the 15 significant digits', () => {
+    expect(parseNumber('0.000000000000001')).toEqual({ value: 1e-15 });
+    expect(parseNumber('00001234567890123456')).toEqual({ value: 1234567890123450 });
+    expect(parseNumber('0.1000000000000099')).toEqual({ value: 0.100000000000009 });
+    expect(parseValue('0.0000000000000012e15')).toEqual({ value: 1.2, formatId: 11 });
+  });
+
   test('parseNumber locale support', () => {
     // can parse numbers in any language
     expect(parseNumber('1,234,567.89', { locale: 'en' })).toEqual({ value: 1234567.89, formatId: 4 });
