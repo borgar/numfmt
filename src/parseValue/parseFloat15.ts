@@ -12,7 +12,10 @@ export function parseFloat15 (s: string): number {
     const c = s.charCodeAt(i);
     if (c >= 48 && c <= 57) { // "0"-"9"
       num += digits >= 15 ? '0' : s[i];
-      digits++;
+      // Only count zeros after the first significant digit.
+      if (digits > 0 || c !== 48) {
+        digits++;
+      }
     }
     else if (c === 46) { // "."
       num += '.';
