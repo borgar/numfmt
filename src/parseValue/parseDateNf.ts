@@ -176,7 +176,7 @@ const nextToken = (str: string, node: DateTrieNode, data: DtData, lData: LData):
     else if (t === '-') {
       const m = /^(\s*([./-]|,\s)\s*|\s+)/.exec(str);
       if (m) {
-        const sep = (m[1] === '-' || m[1] === '/' || m[1] === '.') ? m[1] : ' ';
+        const sep = (m[2] === '-' || m[2] === '/') ? m[2] : m[1] === '.' ? '.' : ' ';
         // don't allow mixing date separators
         if (!data.sep || data.sep === sep) {
           const s = m[0].replace(/\s+/g, ' ');

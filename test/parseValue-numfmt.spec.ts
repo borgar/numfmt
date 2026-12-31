@@ -337,6 +337,11 @@ const tests: [ string, number | boolean | null, number | null ][] = [
   [ '11/oct 1975', null, null ],
   [ '11-oct/1975', null, null ],
   [ '11 oct-1975', null, null ],
+  [ '1984 / 07 - 04', null, null ],
+  [ '12 - Apr / 1984', null, null ],
+  [ '12 - Apr 1984', null, null ],
+  [ '1984 / 07/04', 30867, 14 ],
+  [ '12-Apr - 1984', 30784, 14 ],
   // invalid dates
   [ '29 feb 1975', null, null ], // not a leap year
   [ '29 feb 2004', 38046, 14 ], // actual leap year
