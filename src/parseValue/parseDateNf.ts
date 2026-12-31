@@ -126,8 +126,6 @@ okDateFormats.forEach(fmt => {
   }
 });
 
-const currentYear = new Date().getUTCFullYear();
-
 // should really match { ’' } and all whitespace
 const matchRec = (
   str: string,
@@ -159,18 +157,23 @@ type DtData = {
   time?: number;
 };
 
-const nextToken = (str: string, node: DateTrieNode, data: DtData, lData: LData): DtData | undefined => {
+type ParsedDate = DtData & { year: number };
+
+const nextToken = (str: string, node: DateTrieNode, data: DtData, lData: LData): ParsedDate | undefined => {
   const path = data.path || '';
   const matchOrder = Object.keys(node);
   for (const t of matchOrder) {
-    let r: DtData | undefined;
+    let r: ParsedDate | undefined;
     if (!node[t]) {
       continue;
     }
     if (t === '$' || t === '€') {
-      // if string is done, then we can return
+      // Only resolve a missing year once we have seen the whole date.
       if (!str) {
-        r = data;
+        const year = data.year ?? new Date().getUTCFullYear();
+        if (isValidDate(year, data.month ?? 1, +(data.day ?? 1))) {
+          return { ...data, year };
+        }
       }
     }
     else if (t === '-') {
@@ -239,10 +242,7 @@ const nextToken = (str: string, node: DateTrieNode, data: DtData, lData: LData):
       throw new Error(`Unknown date token "${t}"`);
     }
     if (r) {
-      // reject invalid dates so we continue traversing the tree
-      if (isValidDate(data.year || 1916, data.month || 1, data.day ? +data.day : 1)) {
-        return r;
-      }
+      return r;
     }
   }
 };
@@ -295,7 +295,7 @@ export function parseDateNf (value: string, l10n: LocaleData): ParseDataNum | un
     if (date.sep === '.' && date.path?.length === 3) {
       return undefined;
     }
-    const year = +(date.year ?? currentYear);
+    const year = date.year;
     if (!date.day) {
       date.day = '1';
     }
