@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { getUTCOffset, isLeapYear } from './utils.ts';
 import { addLocale, dateToSerial, format, parseBool, parseDate, parseNumber, parseTime, parseValue } from '../src/index.ts';
 import { getLocale, listLocales } from '../src/locale.ts';
@@ -543,6 +543,22 @@ const tests: [ string, number | boolean | null, number | null ][] = [
 ];
 
 describe('parseValue: NUMFMT mode', () => {
+  test('checks a yearless leap day against the current UTC year', () => {
+    const options = { mode: 1 };
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(Date.UTC(2024, 11, 31));
+      expect(parseDate('2/29', options)).toEqual({ value: 45351, formatId: 16 });
+      vi.setSystemTime(Date.UTC(2025, 0, 1));
+      expect(parseDate('2/29', options)).toBeUndefined();
+      expect(parseDate('2/29/2024', options)).toEqual({ value: 45351, formatId: 14 });
+      expect(parseDate('29 Feb 1900', options)).toEqual({ value: 60, formatId: 14 });
+    }
+    finally {
+      vi.useRealTimers();
+    }
+  });
+
   describe('parseValue functions correctly', () => {
     process.env.TZ = 'Asia/Calcutta';
     expect(getUTCOffset(), 'Timezone is IST').toBe(330);
